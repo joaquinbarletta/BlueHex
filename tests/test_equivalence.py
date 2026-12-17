@@ -55,7 +55,11 @@ def test_same_moves_as_original(size: int, stones: int, seed: int) -> None:
     module = load_original()
     board = random_position(size, stones, seed=1000 * size + 10 * stones + seed)
     expected = _original_move(module, board, seed)
-    agent = HexAgent(AgentConfig(seed=seed, max_iterations=ITERATIONS, time_budget=None))
+    agent = HexAgent(
+        AgentConfig(
+            seed=seed, max_iterations=ITERATIONS, time_budget=None, dijkstra_ordering="legacy"
+        )
+    )
     assert agent.select_move(board, 1) == expected
 
 

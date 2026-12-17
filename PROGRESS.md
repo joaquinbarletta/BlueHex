@@ -21,6 +21,14 @@ Registro del avance por fases. Si la sesión se corta, retomar desde acá.
 - **Test de equivalencia** (`tests/test_equivalence.py`): 24 posiciones (5×5 a 11×11), 300 iteraciones. El original se hace determinista sembrando `random` global y reemplazando su `time` por un reloj falso que permite exactamente N iteraciones. Coinciden las 24 jugadas. Chequeo de sensibilidad: con otra semilla difieren 14/24, y 22/24 posiciones pasan por MCTS (no solo tácticas).
 - Decisión: los nodos virtuales del UF se llaman `START`/`END` (en el original `TOP`/`BOTTOM`, confuso para el jugador `+1`, que conecta izquierda-derecha).
 
+## Fase 2 — Fixes ✅
+
+1. **Ordenamiento Dijkstra:** `AgentConfig.dijkstra_ordering: "off" | "legacy" | "fixed"` (default `"fixed"`). En `fixed`, la raíz hace `pop()` del mejor candidato (lista ordenada ascendente); el resto de los nodos sigue con expansión aleatoria. Reemplaza al booleano `use_dijkstra_ordering` de la Fase 1 (`off` = desactivado). El test de equivalencia ahora usa `legacy`.
+   - **Observación (para medir en Fase 4):** la selección se detiene en la raíz mientras tenga candidatos sin expandir, así que las primeras N iteraciones (N = cantidad de candidatos) expanden *todos* los hijos de la raíz, en cualquier modo. El orden solo cambia en qué iteración se crea cada hijo, no si se crea. Es esperable que el fix tenga un efecto chico salvo con presupuestos menores a N. No se cambió el algoritmo más allá de lo pedido; una alternativa con efecto real (prior heurístico / progressive bias) queda como decisión pendiente.
+2. **Ambos colores por canonicalización:** si el agente juega como `-1`, busca sobre `-board.T` como `+1` y mapea la acción con `(r, c) → (c, r)`. Tests: `HEX_DIRS` cerrado bajo trasposición, adyacencia preservada, ganador intercambiado, involución, y `select_move(b, -1) == T(select_move(canon(b), +1))`.
+3. **Validaciones:** jugador ∈ {1, -1}, tablero no vacío y cuadrado, valores en {-1, 0, 1} (se valida *antes* de convertir a `int`, para no aceptar `0.5` como `0`), sin ganador y con al menos una celda vacía. También se valida `AgentConfig`.
+- `HexAgent.mcts_class` permite inyectar una variante de MCTS (se usa para el benchmark de UF reconstruido).
+
 ## Pendiente
 
-Fases 2–8.
+Fases 3–8.

@@ -5,12 +5,23 @@ from __future__ import annotations
 import random
 import time
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
-from hexai.board import Board, candidate_actions, empty_cells, save_bridge, to_board
+from hexai.board import (
+    Board,
+    candidate_actions,
+    canonicalize,
+    empty_cells,
+    save_bridge,
+    to_board,
+    transpose_action,
+    validate_board,
+)
 from hexai.heuristics import dijkstra_score
 from hexai.mcts import MCTS, Node
-from hexai.union_find import build_uf, winning_move
+from hexai.union_find import build_uf, winner, winning_move
+
+OrderingMode = Literal["off", "legacy", "fixed"]
 
 
 @dataclass(frozen=True)
@@ -19,6 +30,13 @@ class AgentConfig:
 
     ``max_iterations`` (when set) replaces ``time_budget``, which makes runs
     reproducible together with ``seed``.
+
+    ``dijkstra_ordering`` controls how root candidates are expanded:
+
+    * ``"off"``: no ordering, random expansion.
+    * ``"legacy"``: the original behaviour: candidates sorted by Dijkstra score but
+      then expanded at a random index, so the ordering has no effect.
+    * ``"fixed"``: the root always expands its best remaining candidate first.
     """
 
     time_budget: float | None = 9.0
@@ -26,9 +44,15 @@ class AgentConfig:
     c_explore: float = 1.0
     rave_k: int = 1000
     use_rave: bool = True
-    use_dijkstra_ordering: bool = True
+    dijkstra_ordering: OrderingMode = "fixed"
     use_tactics: bool = True
     seed: int | None = None
+
+    def __post_init__(self) -> None:
+        if self.dijkstra_ordering not in ("off", "legacy", "fixed"):
+            raise ValueError(f"invalid dijkstra_ordering {self.dijkstra_ordering!r}")
+        if self.time_budget is None and self.max_iterations is None:
+            raise ValueError("set time_budget or max_iterations")
 
 
 @dataclass(frozen=True)
@@ -48,9 +72,14 @@ class MoveResult:
 
 
 class HexAgent:
-    """Hex agent using pre-MCTS tactics and MCTS with UCB1 + RAVE."""
+    """Hex agent using pre-MCTS tactics and MCTS with UCB1 + RAVE.
+
+    It can play either colour: positions for ``-1`` are canonicalised to ``+1``
+    (``-board.T``), searched, and the action is transposed back.
+    """
 
     name = "hexai"
+    mcts_class: type[MCTS] = MCTS
 
     def __init__(self, config: AgentConfig | None = None) -> None:
         self.config = config or AgentConfig()
@@ -62,23 +91,53 @@ class HexAgent:
         self.rng = random.Random(self.config.seed)
 
     def select_move(self, board: Any, player: int = 1) -> int:
-        """Return the chosen action (``row * size + col``)."""
+        """Return the chosen action (``row * size + col``) for ``player``."""
         return self.search(board, player).action
 
     def search(self, board: Any, player: int = 1) -> MoveResult:
-        """Choose a move for ``player`` and return it with statistics."""
-        if player != 1:
-            raise ValueError("only player +1 is supported")
-        result = self._search_p1(to_board(board))
+        """Choose a move for ``player`` and return it with statistics.
+
+        Raises:
+            ValueError: invalid player, non-square board, invalid values, a board
+                that already has a winner, or no empty cell.
+        """
+        if player not in (1, -1):
+            raise ValueError(f"player must be 1 or -1, got {player!r}")
+        raw = board.tolist() if hasattr(board, "tolist") else board
+        validate_board(raw)
+        grid = to_board(raw)
+        if winner(grid) != 0:
+            raise ValueError("the game is already over")
+        if not empty_cells(grid):
+            raise ValueError("no empty cell left")
+
+        size = len(grid)
+        result = self._search_p1(canonicalize(grid, player))
+        if player == -1:
+            action = transpose_action(result.action, size)
+            result = MoveResult(
+                action,
+                *divmod(action, size),
+                result.iterations,
+                result.elapsed,
+                result.best_visits,
+                result.source,
+            )
         self.last_result = result
         return result
 
     def _make_mcts(self) -> MCTS:
         cfg = self.config
-        return MCTS(self.rng, c_explore=cfg.c_explore, rave_k=cfg.rave_k, use_rave=cfg.use_rave)
+        return self.mcts_class(
+            self.rng,
+            c_explore=cfg.c_explore,
+            rave_k=cfg.rave_k,
+            use_rave=cfg.use_rave,
+            expand_best_at_root=cfg.dijkstra_ordering == "fixed",
+        )
 
     def _search_p1(self, board: Board) -> MoveResult:
-        """Search as player +1 (LEFT-RIGHT)."""
+        """Search as player +1 (LEFT-RIGHT) on a canonical board."""
         cfg = self.config
         size = len(board)
         start = time.perf_counter()
@@ -107,7 +166,8 @@ class HexAgent:
             uf_p1=uf_p1,
             uf_p2=uf_p2,
         )
-        if cfg.use_dijkstra_ordering:
+        if cfg.dijkstra_ordering != "off":
+            # Ascending: the best candidate is last, so "fixed" mode can pop() it.
             root.not_explored.sort(key=lambda a: dijkstra_score(board, a, size))
 
         stats = self._make_mcts().run(root, cfg.time_budget, cfg.max_iterations)
