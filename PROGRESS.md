@@ -55,7 +55,7 @@ Registro del avance por fases. Si la sesión se corta, retomar desde acá.
 ## Pendiente
 
 - Fase 4: terminar corridas completas (ablación en curso; escalado y rendimiento después) y commitear `results/`.
-- Fases 7–8.
+- Fase 8.
 
 ## Fase 6 — API REST ✅
 
@@ -67,3 +67,12 @@ Registro del avance por fases. Si la sesión se corta, retomar desde acá.
 - Se agregó `first_player` (opcional) a `POST /v1/games`: el prompt no definía quién empieza.
 - Bonus: `GET /` sirve `api/static/index.html` (SVG, JS vanilla), con `?game=<id>` para reanudar/compartir. Verificado con Edge headless contra `uvicorn` real.
 - Tests: 32 de API con `TestClient` contra SQLite temporal migrado con Alembic, 50 iteraciones por jugada.
+
+## Fase 7 — Docker, CI y deploy ✅ (deploy NO ejecutado)
+
+- `Dockerfile` multi-stage (`python:3.11-slim`, venv copiado, usuario no root `app` uid 10001, `HEALTHCHECK`, `exec uvicorn` en `$PORT`, SQLite en `/app/data` si no hay `DATABASE_URL`). Imagen: 304 MB.
+- `docker-compose.yml`: API + `postgres:16-alpine` con healthcheck y volumen. **Verificado**: `docker compose up --build` → `/health` OK, partida creada, fila en `games`, `alembic_version = 0001`, proceso corriendo como `app`.
+- `alembic upgrade head` verificado dentro de la imagen (lo usa el Cloud Run job de migraciones).
+- `.github/workflows/ci.yml`: `ruff check`, `ruff format --check`, pytest + cobertura (`--cov-fail-under=85`) en Python 3.11/3.12/3.13, tests de la API contra un servicio Postgres real (`TEST_DATABASE_URL`) y build + smoke test de la imagen. (No se pudo ejecutar el workflow: no hay remoto todavía.)
+- `docs/DEPLOY.md`: Cloud Run + Artifact Registry + Neon o Cloud SQL, secreto en Secret Manager, migraciones como Cloud Run job, rollback y limpieza. **No se ejecutó nada en la nube.**
+- `.env.example`, `.dockerignore`, `LICENSE` (MIT, titular genérico "The HexAI authors": cambiarlo si querés tu nombre).

@@ -84,6 +84,17 @@ def _md_params(meta: dict) -> str:
     )
 
 
+def _split(r: MatchResult) -> str:
+    """'wins/games moving first | wins/games moving second' for agent a."""
+    second_games = r.games - r.games_a_first
+    second_wins = r.a_wins - r.a_wins_moving_first
+    return f"{r.a_wins_moving_first}/{r.games_a_first} | {second_wins}/{second_games}"
+
+
+def _first_mover_rate(r: MatchResult) -> float:
+    return sum(rec.winner == rec.first_player for rec in r.records) / max(1, r.games)
+
+
 def _game_rows(result: MatchResult) -> list[dict]:
     return [
         {
@@ -160,13 +171,15 @@ def ablation(args: argparse.Namespace, out: Path) -> None:
     _write_csv(out / "ablation_games.csv", games)
 
     lines = [
-        "| Opponent | Games | Full agent wins | Win rate | 95% CI (Wilson) | Mean moves |",
-        "|---|---:|---:|---:|---|---:|",
+        "| Opponent | Games | Full agent wins | Win rate | 95% CI (Wilson) "
+        "| Wins moving 1st | Wins moving 2nd | First-mover win rate | Mean moves |",
+        "|---|---:|---:|---:|---|---:|---:|---:|---:|",
     ]
     for r in results:
         lines.append(
             f"| {r.b} | {r.games} | {r.a_wins} | {_pct(r.winrate)} | "
-            f"{_pct(r.ci_low)} – {_pct(r.ci_high)} | {r.mean_moves:.1f} |"
+            f"{_pct(r.ci_low)} – {_pct(r.ci_high)} | {_split(r)} | "
+            f"{_pct(_first_mover_rate(r))} | {r.mean_moves:.1f} |"
         )
     (out / "ablation.md").write_text(
         f"### Ablation ({args.size}×{args.size}, {args.iterations} iterations/move)\n\n"
@@ -237,13 +250,14 @@ def scaling(args: argparse.Namespace, out: Path) -> None:
     _write_csv(out / "scaling.csv", [{"time_budget_s": b, **r.summary()} for b, r in results])
     _write_csv(out / "scaling_games.csv", games)
     lines = [
-        "| Time / move | Games | Full agent wins | Win rate vs. pure MCTS | 95% CI (Wilson) |",
-        "|---:|---:|---:|---:|---|",
+        "| Time / move | Games | Full agent wins | Win rate vs. pure MCTS | 95% CI (Wilson) "
+        "| Wins moving 1st | Wins moving 2nd |",
+        "|---:|---:|---:|---:|---|---:|---:|",
     ]
     for b, r in results:
         lines.append(
             f"| {b} s | {r.games} | {r.a_wins} | {_pct(r.winrate)} | "
-            f"{_pct(r.ci_low)} – {_pct(r.ci_high)} |"
+            f"{_pct(r.ci_low)} – {_pct(r.ci_high)} | {_split(r)} |"
         )
     (out / "scaling.md").write_text(
         f"### Scaling: full agent vs. pure MCTS ({args.size}×{args.size})\n\n"

@@ -1,7 +1,7 @@
 {
   "benchmark": "ablation",
-  "generated_at": "2026-12-17T13:35:31+00:00",
-  "duration_s": 474.6,
+  "generated_at": "2026-12-17T13:44:46+00:00",
+  "duration_s": 527.7,
   "params": {
     "size": 7,
     "games_per_matchup": 200,

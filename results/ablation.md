@@ -1,6 +1,6 @@
 ### Ablation (7×7, 1000 iterations/move)
 
-_Generated 2026-12-17T13:35:31+00:00 in 474.6 s with `size=7`, `games_per_matchup=200`, `iterations_per_move=1000`, `seed=0`, `workers=14` on 16 logical CPUs, Python 3.11.2._
+_Generated 2026-12-17T13:44:46+00:00 in 527.7 s with `size=7`, `games_per_matchup=200`, `iterations_per_move=1000`, `seed=0`, `workers=14` on 16 logical CPUs, Python 3.11.2._
 
 | Opponent | Games | Full agent wins | Win rate | 95% CI (Wilson) | Mean moves |
 |---|---:|---:|---:|---|---:|

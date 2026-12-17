@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, inspect
@@ -13,7 +15,9 @@ from api.settings import Settings, normalize_db_url
 
 @pytest.fixture
 def client(tmp_path):
-    settings = Settings(database_url=f"sqlite:///{tmp_path / 'test.db'}", max_iterations=50)
+    # CI also runs this file against Postgres by setting TEST_DATABASE_URL.
+    url = os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{tmp_path / 'test.db'}"
+    settings = Settings(database_url=normalize_db_url(url), max_iterations=50)
     with TestClient(create_app(settings)) as c:
         yield c
 
