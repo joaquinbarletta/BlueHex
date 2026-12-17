@@ -1,7 +1,7 @@
 {
   "benchmark": "ablation",
-  "generated_at": "2026-12-17T13:44:46+00:00",
-  "duration_s": 527.7,
+  "generated_at": "2026-12-17T13:54:47+00:00",
+  "duration_s": 479.6,
   "params": {
     "size": 7,
     "games_per_matchup": 200,
@@ -15,5 +15,5 @@
     "processor": "AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",
     "cpu_count": 16
   },
-  "command": "python.exe benchmarks/run_all.py --only ablation --games 200 --iterations 1000 --size 7 --seed 0 --workers 14"
+  "command": "python.exe benchmarks/run_all.py --size 7 --games 200 --iterations 1000 --times 0.1 0.5 1 2 --scaling-games 200 --perf-sizes 5 7 9 11 --perf-positions 5 --perf-time 2 --seed 0 --workers 14 --time-workers 8"
 }

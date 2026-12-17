@@ -1,0 +1,2 @@
+a,b,games,a_wins,winrate,ci_low,ci_high,a_wins_moving_first,games_a_first,mean_moves,a_time,b_time
+full,no tactics,200,98,0.49,0.4215627827839354,0.5588141237494438,95,100,13.2,4788.8013456001645,5213.814857699326

@@ -9,6 +9,7 @@ Benchmarks:
     ablation  fixed iteration budget; full agent vs. each variant/baseline.
     scaling   full agent vs. PureMCTSAgent at several per-move time budgets.
     perf      iterations/second with incremental vs. rebuilt Union-Find.
+    throughput  iterations/second of the full agent vs. pure MCTS (explains scaling).
 """
 
 from __future__ import annotations
@@ -42,12 +43,42 @@ ORANGE = "#f47230"
 
 
 # --------------------------------------------------------------------------- helpers
+def _on_ac_power() -> bool | None:
+    """True on mains power, False on battery, None if unknown (timings differ on battery)."""
+    try:
+        if sys.platform == "win32":
+            import ctypes
+
+            class _Status(ctypes.Structure):
+                _fields_ = [
+                    ("ACLineStatus", ctypes.c_ubyte),
+                    ("BatteryFlag", ctypes.c_ubyte),
+                    ("BatteryLifePercent", ctypes.c_ubyte),
+                    ("SystemStatusFlag", ctypes.c_ubyte),
+                    ("BatteryLifeTime", ctypes.c_ulong),
+                    ("BatteryFullLifeTime", ctypes.c_ulong),
+                ]
+
+            status = _Status()
+            if ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(status)):
+                return {0: False, 1: True}.get(status.ACLineStatus)
+            return None
+        supplies = Path("/sys/class/power_supply")
+        mains = [p for p in supplies.glob("*") if (p / "type").read_text().strip() == "Mains"]
+        if mains:
+            return any((p / "online").read_text().strip() == "1" for p in mains)
+        return None if not supplies.exists() else True  # desktop/server: no battery
+    except Exception:  # pragma: no cover - best effort only
+        return None
+
+
 def _machine() -> dict[str, object]:
     return {
         "python": platform.python_version(),
         "platform": platform.platform(),
         "processor": platform.processor(),
         "cpu_count": os.cpu_count(),
+        "on_ac_power": _on_ac_power(),
     }
 
 
@@ -80,7 +111,8 @@ def _md_params(meta: dict) -> str:
     m = meta["machine"]
     return (
         f"_Generated {meta['generated_at']} in {meta['duration_s']} s with {params} "
-        f"on {m['cpu_count']} logical CPUs, Python {m['python']}._\n"
+        f"on {m['cpu_count']} logical CPUs, Python {m['python']}, "
+        f"AC power: {m.get('on_ac_power', 'not recorded')}._\n"
     )
 
 
@@ -147,9 +179,15 @@ def ablation(args: argparse.Namespace, out: Path) -> None:
         AgentSpec("pure MCTS", "pure-mcts", budget),
         AgentSpec("random", "random"),
     ]
+    if args.opponents:
+        unknown = set(args.opponents) - {o.label for o in opponents}
+        if unknown:
+            raise SystemExit(f"unknown opponents: {sorted(unknown)}")
     t0 = time.perf_counter()
     results, games = [], []
     for i, opp in enumerate(opponents):
+        if args.opponents and opp.label not in args.opponents:
+            continue
         t = time.perf_counter()
         res = run_match(full, opp, args.games, args.size, args.seed + 100_000 * i, args.workers)
         print(
@@ -165,6 +203,7 @@ def ablation(args: argparse.Namespace, out: Path) -> None:
         "iterations_per_move": args.iterations,
         "seed": args.seed,
         "workers": args.workers,
+        "opponents": args.opponents or "all",
     }
     meta = _write_meta(out, "ablation", params, time.perf_counter() - t0)
     _write_csv(out / "ablation.csv", [r.summary() for r in results])
@@ -399,15 +438,78 @@ def perf(args: argparse.Namespace, out: Path) -> None:
     plt.close(fig)
 
 
+def throughput(args: argparse.Namespace, out: Path) -> None:
+    """Search speed of the full agent vs. pure MCTS under the same time budget.
+
+    Explains the scaling benchmark: at equal *time*, a slower agent gets fewer
+    iterations per move.
+    """
+    from hexai.baselines import PureMCTSAgent
+
+    t0 = time.perf_counter()
+    rows = []
+    positions = _perf_positions(args.size, args.perf_positions, args.seed + 7)
+    variants = (
+        (
+            "full agent",
+            lambda k: HexAgent(AgentConfig(time_budget=args.perf_time, seed=k, use_tactics=False)),
+        ),
+        (
+            "full agent without RAVE",
+            lambda k: HexAgent(
+                AgentConfig(time_budget=args.perf_time, seed=k, use_tactics=False, use_rave=False)
+            ),
+        ),
+        ("pure MCTS", lambda k: PureMCTSAgent(AgentConfig(time_budget=args.perf_time, seed=k))),
+    )
+    for name, make in variants:
+        rates = []
+        for k, board in enumerate(positions):
+            res = make(k).search(board, 1)
+            rates.append(res.iterations / res.elapsed)
+        rows.append(
+            {
+                "agent": name,
+                "size": args.size,
+                "positions": len(positions),
+                "mean_it_per_s": round(statistics.mean(rates), 1),
+            }
+        )
+        print(f"  {name:<24} {statistics.mean(rates):>8.0f} it/s", flush=True)
+    params = {
+        "size": args.size,
+        "positions": args.perf_positions,
+        "time_per_search_s": args.perf_time,
+        "seed": args.seed,
+    }
+    meta = _write_meta(out, "throughput", params, time.perf_counter() - t0)
+    _write_csv(out / "throughput.csv", rows)
+    base = rows[-1]["mean_it_per_s"]
+    lines = ["| Agent | Iterations / s | Relative to pure MCTS |", "|---|---:|---:|"]
+    for r in rows:
+        lines.append(
+            f"| {r['agent']} | {r['mean_it_per_s']:,.0f} | {r['mean_it_per_s'] / base:.2f}× |"
+        )
+    (out / "throughput.md").write_text(
+        f"### Search throughput at equal time ({args.size}×{args.size}, tactics off)\n\n"
+        + _md_params(meta)
+        + "\n"
+        + "\n".join(lines)
+        + "\n",
+        encoding="utf-8",
+    )
+
+
 # --------------------------------------------------------------------------- CLI
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     p.add_argument("--quick", action="store_true", help="tiny run (a few minutes)")
-    p.add_argument("--only", nargs="+", choices=["ablation", "scaling", "perf"])
+    p.add_argument("--only", nargs="+", choices=["ablation", "scaling", "perf", "throughput"])
     p.add_argument("--out", type=Path, help="output dir (default results/ or results/quick/)")
     p.add_argument("--size", type=int, default=7)
     p.add_argument("--games", type=int, default=100, help="games per ablation matchup")
     p.add_argument("--iterations", type=int, default=1000, help="MCTS iterations per move")
+    p.add_argument("--opponents", nargs="+", help="ablation: only these opponent labels")
     p.add_argument("--times", type=float, nargs="+", default=[0.1, 0.5, 1.0, 2.0])
     p.add_argument("--scaling-games", type=int, default=100)
     p.add_argument("--perf-sizes", type=int, nargs="+", default=[5, 7, 9, 11])
@@ -442,7 +544,13 @@ def main(argv: list[str] | None = None) -> None:
         args.perf_time = 0.3
     out = args.out or Path("results") / ("quick" if args.quick else "")
     out.mkdir(parents=True, exist_ok=True)
-    for name, fn in (("ablation", ablation), ("scaling", scaling), ("perf", perf)):
+    suites = (
+        ("ablation", ablation),
+        ("scaling", scaling),
+        ("perf", perf),
+        ("throughput", throughput),
+    )
+    for name, fn in suites:
         if args.only and name not in args.only:
             continue
         print(f"[{name}]", flush=True)

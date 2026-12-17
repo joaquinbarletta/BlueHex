@@ -1,0 +1,23 @@
+{
+  "benchmark": "ablation",
+  "generated_at": "2026-12-17T17:12:59+00:00",
+  "duration_s": 1365.9,
+  "params": {
+    "size": 7,
+    "games_per_matchup": 200,
+    "iterations_per_move": 10000,
+    "seed": 0,
+    "workers": 14,
+    "opponents": [
+      "pure MCTS",
+      "no RAVE"
+    ]
+  },
+  "machine": {
+    "python": "3.11.2",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",
+    "cpu_count": 16
+  },
+  "command": "python.exe benchmarks/run_all.py --only ablation --iterations 10000 --games 200 --opponents pure MCTS no RAVE --out results/ablation_10k --seed 0 --workers 14"
+}

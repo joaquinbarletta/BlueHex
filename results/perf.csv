@@ -1,0 +1,9 @@
+size,uf,positions,mean_it_per_s,min_it_per_s,max_it_per_s
+5,incremental,5,8068.5,7786.3,8737.3
+5,rebuild,5,3129.5,2671.6,3666.0
+7,incremental,5,4879.5,4725.1,5019.6
+7,rebuild,5,923.7,816.2,966.4
+9,incremental,5,3301.2,3236.1,3407.9
+9,rebuild,5,376.3,346.9,400.0
+11,incremental,5,2363.4,2190.2,2431.4
+11,rebuild,5,165.0,160.0,174.0

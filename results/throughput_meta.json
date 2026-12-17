@@ -1,0 +1,18 @@
+{
+  "benchmark": "throughput",
+  "generated_at": "2026-12-17T16:49:55+00:00",
+  "duration_s": 30.0,
+  "params": {
+    "size": 7,
+    "positions": 5,
+    "time_per_search_s": 2.0,
+    "seed": 0
+  },
+  "machine": {
+    "python": "3.11.2",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",
+    "cpu_count": 16
+  },
+  "command": "python.exe benchmarks/run_all.py --only throughput --size 7 --perf-positions 5 --perf-time 2 --seed 0"
+}

@@ -1,0 +1,23 @@
+{
+  "benchmark": "ablation",
+  "generated_at": "2026-12-17T17:25:28+00:00",
+  "duration_s": 731.8,
+  "params": {
+    "size": 7,
+    "games_per_matchup": 200,
+    "iterations_per_move": 10000,
+    "seed": 0,
+    "workers": 14,
+    "opponents": [
+      "no tactics"
+    ]
+  },
+  "machine": {
+    "python": "3.11.2",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",
+    "cpu_count": 16,
+    "on_ac_power": false
+  },
+  "command": "python.exe benchmarks/run_all.py --only ablation --iterations 10000 --games 200 --opponents no tactics --out results/ablation_10k_tactics --seed 0 --workers 14"
+}
