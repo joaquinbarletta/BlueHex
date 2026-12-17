@@ -37,6 +37,22 @@ Registro del avance por fases. Si la sesión se corta, retomar desde acá.
 - `test_agent.py`: gana en 1 y bloquea en 1 (ambos colores), tácticas desactivables, jugada legal en 3×3–11×11 con ambos colores, todas las variantes (RAVE on/off × off/legacy/fixed), reproducibilidad con semilla, presupuesto de tiempo, fallback, propiedad "sin empates" (200 tableros llenos al azar tienen exactamente un ganador) y partidas aleatorias que terminan con un único ganador.
 - `test_canonical.py` (Fase 2) y `test_equivalence.py` (Fase 1).
 
+## Fase 4 — Baselines, arena y benchmarks (código ✅, resultados en curso)
+
+- `baselines.py`: `RandomAgent`, `PureMCTSAgent` (UCB1 sin RAVE, sin tácticas, sin ordenamiento; mismo filtro de candidatos y rollouts con UF, para aislar esas tres piezas).
+- `game.py`: `HexGame` (turnos, jugadas ilegales, detección de victoria incremental) y `play_game`.
+- `arena.py`: `run_match` alterna las 4 combinaciones (color del agente A × quién empieza), paraleliza con `multiprocessing` (contexto `spawn`), IC de Wilson 95%. Semillas por partida → con presupuesto de iteraciones el resultado no depende de la cantidad de workers (testeado).
+- `benchmarks/run_all.py`: ablación, escalado por tiempo y rendimiento UF; CSV + Markdown + PNG + `*_meta.json` (parámetros, comando, duración, máquina). `--quick` ≈ 30 s → `results/quick/` (ignorado por git).
+- `benchmarks/uf_rebuild.py`: variante lenta (reconstruye el UF en cada estado) solo para el benchmark; un test verifica que elige exactamente las mismas jugadas que la versión incremental (comparación justa).
+- Decisión: la ablación (acotada por iteraciones) se puede correr con la máquina cargada; escalado y rendimiento (miden tiempo) se corren sin otra carga y con `--time-workers` ≤ núcleos físicos.
+
+## Fase 5 — CLI ✅
+
+- `hexai play --size 7 --time 2 --human-color red|blue [--first red|blue] [--seed N]`: tablero hex en ASCII con filas desplazadas, bordes marcados (`R|`…`|R`, `B` arriba/abajo), coordenadas `c4`, última jugada en minúscula, manejo de entradas inválidas, `q`/EOF/Ctrl-C para salir.
+- `hexai bench ...`: reenvía los argumentos a `benchmarks/run_all.py` (subproceso: evita problemas de `multiprocessing` con `spawn` al lanzar el script desde otro `__main__`).
+- Red = `+1` (izquierda↔derecha), Blue = `-1` (arriba↔abajo).
+
 ## Pendiente
 
-Fases 4–8.
+- Fase 4: terminar corridas completas (ablación en curso; escalado y rendimiento después) y commitear `results/`.
+- Fases 6–8.
