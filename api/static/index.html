@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HexAI — play Hex against MCTS + RAVE</title>
+<style>
+  :root {
+    --bg: #faf8f4; --panel: #ffffff; --ink: #1d1d1f; --ink-2: #5f5f66; --line: #e4e0d8;
+    --cell: #efe9dd; --cell-hover: #e3dccc; --cell-stroke: #c9c0ae;
+    --red: #d64545; --blue: #2f6fd6; --accent: #1d1d1f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 40px; }
+  header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--ink-2); }
+  header a { color: var(--ink-2); }
+  .layout { display: grid; grid-template-columns: 250px 1fr; gap: 24px; margin-top: 20px; }
+  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px;
+    align-self: start;
+  }
+  label { display: block; font-size: 13px; color: var(--ink-2); margin: 0 0 4px; }
+  .field { margin-bottom: 14px; }
+  select, input[type=range] { width: 100%; }
+  select {
+    font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;
+    background: #fff; color: var(--ink);
+  }
+  button {
+    width: 100%; font: inherit; font-weight: 600; padding: 9px 12px; border-radius: 8px;
+    border: 0; background: var(--accent); color: #fff; cursor: pointer;
+  }
+  button:disabled { opacity: .5; cursor: default; }
+  .legend { font-size: 13px; color: var(--ink-2); margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .chip { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+  .board-wrap { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  #status { font-weight: 600; min-height: 1.45em; margin: 2px 4px 4px; }
+  #stats { color: var(--ink-2); font-size: 13px; min-height: 1.45em; margin: 0 4px 8px; font-variant-numeric: tabular-nums; }
+  svg { width: 100%; height: auto; display: block; user-select: none; }
+  .cell { fill: var(--cell); stroke: var(--cell-stroke); stroke-width: 1; }
+  .cell.open { cursor: pointer; }
+  .cell.open:hover { fill: var(--cell-hover); }
+  .stone.red { fill: var(--red); }
+  .stone.blue { fill: var(--blue); }
+  .stone.pending { opacity: .55; }
+  .last { fill: none; stroke: #fff; stroke-width: 2.5; }
+  .coord { fill: var(--ink-2); font-size: 12px; text-anchor: middle; dominant-baseline: middle; }
+  .thinking #status::after { content: " ⋯"; }
+  .error { color: var(--red); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>HexAI</h1>
+    <p>Play Hex against an MCTS + RAVE agent · <a href="/docs">API docs</a></p>
+  </header>
+  <div class="layout">
+    <section class="panel" aria-label="Game settings">
+      <div class="field">
+        <label for="size">Board size</label>
+        <select id="size"></select>
+      </div>
+      <div class="field">
+        <label for="color">You play</label>
+        <select id="color">
+          <option value="1">Red · connect left ↔ right</option>
+          <option value="-1">Blue · connect top ↕ bottom</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="first">Moves first</label>
+        <select id="first">
+          <option value="1">Red</option>
+          <option value="-1">Blue</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="think">Agent think time: <span id="think-val"></span> s</label>
+        <input id="think" type="range" min="0.2" max="5" step="0.2" value="1">
+      </div>
+      <button id="new">New game</button>
+      <div class="legend">
+        <div><span class="chip" style="background:var(--red)"></span>Red joins the red edges (left, right)</div>
+        <div><span class="chip" style="background:var(--blue)"></span>Blue joins the blue edges (top, bottom)</div>
+        <div style="margin-top:6px">No draws are possible in Hex.</div>
+      </div>
+    </section>
+    <section class="board-wrap" aria-label="Board">
+      <div id="status" role="status" aria-live="polite">Start a new game.</div>
+      <div id="stats"></div>
+      <svg id="board" role="img" aria-label="Hex board"></svg>
+    </section>
+  </div>
+</main>
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const R = 22, W = Math.sqrt(3) * R, PAD = 34;
+  const $ = (id) => document.getElementById(id);
+  const svg = $("board");
+  let state = null, busy = false;
+
+  for (let n = 3; n <= 13; n++) {
+    const o = new Option(`${n} × ${n}`, n); if (n === 7) o.selected = true; $("size").add(o);
+  }
+  const think = $("think");
+  const showThink = () => { $("think-val").textContent = Number(think.value).toFixed(1); };
+  think.addEventListener("input", showThink); showThink();
+
+  const colorName = (p) => (p === 1 ? "red" : "blue");
+  const coord = (r, c) => `${String.fromCharCode(97 + c)}${r + 1}`;
+  const centre = (r, c) => [PAD + R + c * W + r * W / 2, PAD + R + r * 1.5 * R];
+  const vertex = (x, y, k) => {
+    const a = Math.PI / 180 * (60 * k - 90);
+    return [x + R * Math.cos(a), y + R * Math.sin(a)];
+  };
+  const el = (tag, attrs, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    (parent || svg).appendChild(e); return e;
+  };
+
+  async function api(path, body) {
+    const res = await fetch(path, body === undefined ? {} : {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const d = data.detail;
+      throw new Error(Array.isArray(d) ? d.map((e) => e.msg).join("; ") : d || res.statusText);
+    }
+    return data;
+  }
+
+  function edge(points, color) {
+    el("polyline", {
+      points: points.map((p) => p.join(",")).join(" "), fill: "none", stroke: color,
+      "stroke-width": 7, "stroke-linecap": "round", "stroke-linejoin": "round",
+    });
+  }
+
+  function draw(pending) {
+    const n = state ? state.size : Number($("size").value);
+    const board = state ? state.board : Array.from({ length: n }, () => Array(n).fill(0));
+    const [wx] = centre(n - 1, n - 1);
+    const [, hy] = centre(n - 1, 0);
+    svg.setAttribute("viewBox", `0 0 ${wx + R + PAD} ${hy + R + PAD}`);
+    svg.innerHTML = "";
+
+    const top = [], bottom = [], left = [], right = [];
+    for (let c = 0; c < n; c++) {
+      const [tx, ty] = centre(0, c); top.push(vertex(tx, ty, 5), vertex(tx, ty, 0), vertex(tx, ty, 1));
+      const [bx, by] = centre(n - 1, c); bottom.push(vertex(bx, by, 4), vertex(bx, by, 3), vertex(bx, by, 2));
+    }
+    for (let r = 0; r < n; r++) {
+      const [lx, ly] = centre(r, 0); left.push(vertex(lx, ly, 5), vertex(lx, ly, 4));
+      const [rx, ry] = centre(r, n - 1); right.push(vertex(rx, ry, 1), vertex(rx, ry, 2));
+    }
+    edge(top, "var(--blue)"); edge(bottom, "var(--blue)");
+    edge(left, "var(--red)"); edge(right, "var(--red)");
+
+    const playable = state && state.status === "in_progress" && state.to_move === state.human_player && !busy;
+    const last = state && state.moves.length ? state.moves[state.moves.length - 1] : null;
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        const [x, y] = centre(r, c);
+        const pts = [0, 1, 2, 3, 4, 5].map((k) => vertex(x, y, k).join(",")).join(" ");
+        const v = board[r][c];
+        const hex = el("polygon", { points: pts, class: "cell" + (playable && v === 0 ? " open" : "") });
+        const title = el("title", {}, hex); title.textContent = coord(r, c);
+        if (playable && v === 0) hex.addEventListener("click", () => play(r, c));
+        const isPending = pending && pending[0] === r && pending[1] === c;
+        if (v !== 0 || isPending) {
+          const who = isPending ? state.human_player : v;
+          el("circle", {
+            cx: x, cy: y, r: R * 0.62, "pointer-events": "none",
+            class: `stone ${colorName(who)}${isPending ? " pending" : ""}`,
+          });
+        }
+        if (last && last.row === r && last.col === c && !pending) {
+          el("circle", { cx: x, cy: y, r: R * 0.28, class: "last", "pointer-events": "none" });
+        }
+      }
+    }
+    for (let c = 0; c < n; c++) {
+      const [x, y] = centre(0, c);
+      el("text", { x, y: y - R - 14, class: "coord" }).textContent = String.fromCharCode(97 + c);
+    }
+    for (let r = 0; r < n; r++) {
+      const [x, y] = centre(r, 0);
+      el("text", { x: x - W / 2 - 16, y, class: "coord" }).textContent = r + 1;
+    }
+  }
+
+  function describe() {
+    const s = $("status");
+    s.classList.remove("error");
+    if (!state) { s.textContent = "Start a new game."; return; }
+    const you = colorName(state.human_player);
+    if (state.status === "human_won") s.textContent = `You win as ${you}! 🎉`;
+    else if (state.status === "agent_won") s.textContent = "The agent wins. Try again?";
+    else if (busy) s.textContent = "Agent is thinking";
+    else s.textContent = `Your turn (${you}: connect ${state.human_player === 1 ? "left ↔ right" : "top ↕ bottom"})`;
+
+    const agentMoves = state.moves.filter((m) => m.by === "agent");
+    const m = agentMoves[agentMoves.length - 1];
+    $("stats").textContent = m
+      ? `Agent played ${coord(m.row, m.col)} · ${(m.iterations || 0).toLocaleString()} iterations · ${Math.round(m.elapsed_ms || 0).toLocaleString()} ms`
+      : "";
+  }
+
+  function setBusy(b) {
+    busy = b; $("new").disabled = b; document.body.classList.toggle("thinking", b);
+  }
+
+  function fail(err) {
+    const s = $("status"); s.textContent = err.message; s.classList.add("error");
+  }
+
+  async function newGame() {
+    setBusy(true); state = null; draw(); $("status").textContent = "Starting"; $("stats").textContent = "";
+    try {
+      state = await api("/v1/games", {
+        size: Number($("size").value),
+        human_player: Number($("color").value),
+        first_player: Number($("first").value),
+        agent_time_budget: Number(think.value),
+      });
+      localStorage.setItem("hexai-game", state.id);
+      setBusy(false); draw(); describe();
+    } catch (err) { setBusy(false); draw(); fail(err); }
+  }
+
+  async function play(r, c) {
+    setBusy(true); draw([r, c]); describe();
+    try {
+      state = await api(`/v1/games/${state.id}/moves`, { row: r, col: c });
+      setBusy(false); draw(); describe();
+    } catch (err) { setBusy(false); draw(); describe(); fail(err); }
+  }
+
+  $("new").addEventListener("click", newGame);
+  $("size").addEventListener("change", () => { if (!state) draw(); });
+
+  (async () => {
+    const saved = new URLSearchParams(location.search).get("game") || localStorage.getItem("hexai-game");
+    if (saved) {
+      try { state = await api(`/v1/games/${saved}`); } catch { localStorage.removeItem("hexai-game"); }
+    }
+    draw(); describe();
+  })();
+})();
+</script>
+</body>
+</html>

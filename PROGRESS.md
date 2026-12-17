@@ -55,4 +55,15 @@ Registro del avance por fases. Si la sesión se corta, retomar desde acá.
 ## Pendiente
 
 - Fase 4: terminar corridas completas (ablación en curso; escalado y rendimiento después) y commitear `results/`.
-- Fases 6–8.
+- Fases 7–8.
+
+## Fase 6 — API REST ✅
+
+- `api/`: `settings.py` (env: `DATABASE_URL`, `HEXAI_MAX_TIME_BUDGET`, `HEXAI_DEFAULT_TIME_BUDGET`, `HEXAI_MAX_ITERATIONS`, `HEXAI_EXECUTOR`, `HEXAI_RUN_MIGRATIONS`, `HEXAI_CORS_ORIGINS`; normaliza `postgres://` → `postgresql+psycopg://`), `models.py`, `db.py`, `schemas.py`, `service.py`, `main.py` (factory `create_app`).
+- Endpoints: `GET /health`, `POST /v1/move`, `POST /v1/games` (201; si empieza el agente ya incluye su jugada), `POST /v1/games/{id}/moves`, `GET /v1/games/{id}`, `GET /` (página SVG), `/docs`.
+- Códigos: 422 validación de esquema (tamaño 3–13, cuadrado, valores, `StrictInt` rechaza `0.5`/`true`, cantidades de piedras vs. turno, `time_budget` ∈ (0, 5]); 400 jugada fuera del tablero de *esa* partida; 404 partida inexistente; 409 partida terminada / celda ocupada / tablero con ganador / escritura concurrente.
+- Persistencia: SQLAlchemy 2.0, tablas `games` y `moves`; el tablero **no se guarda**: se reconstruye repitiendo las jugadas (única fuente de verdad). `UNIQUE(game_id, ply)` → si dos requests juegan a la vez sobre la misma partida, la segunda falla con 409 en vez de corromper el estado. Alembic (`migrations/`, revisión `0001`), aplicado al iniciar (desactivable).
+- MCTS fuera del event loop: `run_in_threadpool` por defecto; `HEXAI_EXECUTOR=process` usa un `ProcessPoolExecutor` (paraleliza de verdad, el GIL limita a los threads). Testeados ambos.
+- Se agregó `first_player` (opcional) a `POST /v1/games`: el prompt no definía quién empieza.
+- Bonus: `GET /` sirve `api/static/index.html` (SVG, JS vanilla), con `?game=<id>` para reanudar/compartir. Verificado con Edge headless contra `uvicorn` real.
+- Tests: 32 de API con `TestClient` contra SQLite temporal migrado con Alembic, 50 iteraciones por jugada.

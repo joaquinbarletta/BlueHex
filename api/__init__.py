@@ -1,0 +1,1 @@
+"""HexAI REST API (FastAPI)."""

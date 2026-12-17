@@ -82,6 +82,10 @@ def test_wilson_interval() -> None:
     low, high = wilson_interval(10, 10)
     assert high == pytest.approx(1.0) and low == pytest.approx(0.7225, abs=1e-3)
     assert wilson_interval(0, 0) == (0.0, 1.0)
+    for n in range(1, 300):
+        for k in (0, n):  # extremes, where float error used to exclude p from the interval
+            lo, hi = wilson_interval(k, n)
+            assert lo <= k / n <= hi
 
 
 def test_schedule_balances_colours_and_first_move() -> None:

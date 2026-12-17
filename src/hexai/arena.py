@@ -68,7 +68,8 @@ def wilson_interval(wins: int, n: int, z: float = 1.959964) -> tuple[float, floa
     denom = 1 + z * z / n
     centre = (p + z * z / (2 * n)) / denom
     half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
-    return max(0.0, centre - half), min(1.0, centre + half)
+    # Clamp so the interval always contains p (floating point can leave it 1 ulp short).
+    return max(0.0, min(p, centre - half)), min(1.0, max(p, centre + half))
 
 
 def schedule(n_games: int) -> list[tuple[int, int]]:
