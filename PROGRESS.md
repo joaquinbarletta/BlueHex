@@ -29,6 +29,14 @@ Registro del avance por fases. Si la sesión se corta, retomar desde acá.
 3. **Validaciones:** jugador ∈ {1, -1}, tablero no vacío y cuadrado, valores en {-1, 0, 1} (se valida *antes* de convertir a `int`, para no aceptar `0.5` como `0`), sin ganador y con al menos una celda vacía. También se valida `AgentConfig`.
 - `HexAgent.mcts_class` permite inyectar una variante de MCTS (se usa para el benchmark de UF reconstruido).
 
+## Fase 3 — Tests ✅
+
+- 355 tests, cobertura 98% de `src/hexai` (objetivo ≥ 85%).
+- `test_union_find.py`: victoria por los bordes correctos para cada jugador (incluida la cadena en anti-diagonal, que es adyacente en hex, y la diagonal principal, que no), sin victoria por los bordes equivocados, `copy()` independiente, compresión de caminos, y equivalencia **UF incremental vs. reconstruido** (misma partición de celdas y mismo ganador) en 20 secuencias aleatorias completas.
+- `test_board.py`: 6 patrones de puente con forma verificada, `save_bridge` ante intrusión por cada lado y puente ya muerto, candidatos.
+- `test_agent.py`: gana en 1 y bloquea en 1 (ambos colores), tácticas desactivables, jugada legal en 3×3–11×11 con ambos colores, todas las variantes (RAVE on/off × off/legacy/fixed), reproducibilidad con semilla, presupuesto de tiempo, fallback, propiedad "sin empates" (200 tableros llenos al azar tienen exactamente un ganador) y partidas aleatorias que terminan con un único ganador.
+- `test_canonical.py` (Fase 2) y `test_equivalence.py` (Fase 1).
+
 ## Pendiente
 
-Fases 3–8.
+Fases 4–8.
