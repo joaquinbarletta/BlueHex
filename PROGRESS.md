@@ -100,7 +100,7 @@ Ver "Estado final y pendientes" al final.
 
 - Todas las fases completas. 417 tests, cobertura 98% (`hexai` + `api`), ruff limpio.
 - **Requiere tu decisión / acción:**
-  1. Push a GitHub (no hecho). Reemplazar `OWNER` en los badges y el `git clone` del README.
+  1. Push a GitHub (no hecho). Reemplazar `OWNER` en los badges y el `git clone` del README. La historia ya fue reescrita sin el apellido en contenidos (ver DEV_LOG #10); autor/committer: `Joaco` + email noreply de GitHub, fijado en `.git/config` del repo.
   2. Deploy en Cloud Run (no hecho; comandos en `docs/DEPLOY.md`).
   3. Completar "Development & use of AI tools" del README (`TODO(Joaco)`).
   4. Opcional: re-correr `python benchmarks/run_all.py --only scaling perf throughput` **enchufado** para confirmar números absolutos de tiempo.
