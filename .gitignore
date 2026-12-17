@@ -36,3 +36,6 @@ Thumbs.db
 
 # Working instructions for the coding agent (kept local)
 PROMPT.md
+
+# Smoke-test output of `run_all.py --quick`
+results/quick/
