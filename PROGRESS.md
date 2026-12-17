@@ -37,7 +37,7 @@ Registro del avance por fases. Si la sesión se corta, retomar desde acá.
 - `test_agent.py`: gana en 1 y bloquea en 1 (ambos colores), tácticas desactivables, jugada legal en 3×3–11×11 con ambos colores, todas las variantes (RAVE on/off × off/legacy/fixed), reproducibilidad con semilla, presupuesto de tiempo, fallback, propiedad "sin empates" (200 tableros llenos al azar tienen exactamente un ganador) y partidas aleatorias que terminan con un único ganador.
 - `test_canonical.py` (Fase 2) y `test_equivalence.py` (Fase 1).
 
-## Fase 4 — Baselines, arena y benchmarks (código ✅, resultados en curso)
+## Fase 4 — Baselines, arena y benchmarks ✅
 
 - `baselines.py`: `RandomAgent`, `PureMCTSAgent` (UCB1 sin RAVE, sin tácticas, sin ordenamiento; mismo filtro de candidatos y rollouts con UF, para aislar esas tres piezas).
 - `game.py`: `HexGame` (turnos, jugadas ilegales, detección de victoria incremental) y `play_game`.
@@ -54,8 +54,7 @@ Registro del avance por fases. Si la sesión se corta, retomar desde acá.
 
 ## Pendiente
 
-- Fase 4: terminar corridas completas (ablación en curso; escalado y rendimiento después) y commitear `results/`.
-- Fase 8.
+Ver "Estado final y pendientes" al final.
 
 ## Fase 6 — API REST ✅
 
@@ -82,3 +81,29 @@ Registro del avance por fases. Si la sesión se corta, retomar desde acá.
 - **Batería:** la primera corrida completa de escalado (10:54–11:14) se hizo con la notebook a batería; a las 11:15 Windows la suspendió por batería crítica (Kernel-Power 42, "Sleep Reason: Battery") en medio del benchmark de rendimiento, que quedó colgado ~2 h y se descartó. Se re-corrieron escalado y rendimiento (13:30–14:00). **Corrección:** en una primera versión de esta nota escribí que la segunda corrida fue "con la máquina enchufada"; es falso (ver DEV_LOG #9): también fue a batería (Windows, plan *Balanced*). Las duraciones de ambas corridas de escalado son casi idénticas (39/169/317/642 s vs. 38/173/323/635 s) y el throughput de 5×5 (8.069 it/s) coincide con el de las pruebas rápidas de la mañana, así que no hay señales de throttling fuerte, pero **no está verificado** que los números absolutos de it/s sean los de la máquina enchufada. Las comparaciones relativas (mismo agente, mismas condiciones) son válidas. Pendiente sugerido: re-correr `--only scaling perf throughput` enchufado. La ablación está acotada por iteraciones: no depende de la CPU y dio idéntica en tres corridas.
 - Desde ahora `run_all.py` registra la alimentación (`on_ac_power`) en `*_meta.json`.
 - Lección: antes de medir tiempos, verificar alimentación/plan de energía y que nada más esté corriendo.
+
+## Resultados de benchmarks (resumen; detalle en `results/` y README)
+
+- Ablación 1.000 it/jugada, 7×7, 200 partidas: vs. sin RAVE 74,0% [67,5–79,6]; vs. MCTS puro 66,0% [59,2–72,2]; vs. sin tácticas 48,0%, vs. orden `legacy` 46,5%, vs. orden `off` 53,0% (los tres sin efecto medible); vs. random 100%; espejo 50,5%. Quien mueve primero gana el 85,5% en el espejo.
+- Escalado vs. MCTS puro: 0,1 s 82,0% → 0,5 s 64,0% → 1 s 52,5% → 2 s 40,5% [33,9–47,4].
+- Investigación: con 10.000 it fijas, vs. MCTS puro 39,0% (no es velocidad: el throughput del completo es 0,87× del puro); vs. sin RAVE 51,5% y vs. sin tácticas 49,0% (ninguno lo explica por separado). **Abierto.**
+- UF incremental vs. reconstruido: 2,6× (5×5), 5,3× (7×7), 8,8× (9×9), 14,3× (11×11).
+- Por qué el fix del ordenamiento no cambia la fuerza: la raíz expande todos sus candidatos en las primeras N iteraciones sea cual sea el orden.
+
+## Fase 8 — README ✅
+
+- README en inglés: qué es + captura real (`docs/screenshot.png`, Edge headless contra `uvicorn`), quickstart (instalación, CLI con transcripción real, Docker, `curl` con respuesta real), How it works (MCTS, fórmula RAVE, UF incremental, Dijkstra, puentes, canonicalización, diagrama Mermaid de `select_move`), Results (solo números de `results/`; verificado automáticamente que los 54 números de la sección aparecen en `results/*.md`), API reference, arquitectura y decisiones, sección de IA con `TODO(Joaco)`, licencia MIT.
+- `results/README.md`: índice de archivos, comandos y advertencias (batería).
+- No se generó GIF (solo captura estática).
+
+## Estado final y pendientes
+
+- Todas las fases completas. 417 tests, cobertura 98% (`hexai` + `api`), ruff limpio.
+- **Requiere tu decisión / acción:**
+  1. Push a GitHub (no hecho). Reemplazar `OWNER` en los badges y el `git clone` del README.
+  2. Deploy en Cloud Run (no hecho; comandos en `docs/DEPLOY.md`).
+  3. Completar "Development & use of AI tools" del README (`TODO(Joaco)`).
+  4. Opcional: re-correr `python benchmarks/run_all.py --only scaling perf throughput` **enchufado** para confirmar números absolutos de tiempo.
+  5. Opcional: investigar por qué MCTS puro gana con presupuestos altos (round-robin entre variantes, tuning de `K` y `C`).
+  6. `LICENSE` tiene titular genérico ("The HexAI authors"): poné tu nombre si querés.
+  7. Aviso de deprecación de Starlette (`httpx` → `httpx2` en `TestClient`): solo un warning en tests.

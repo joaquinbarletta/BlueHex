@@ -16,7 +16,7 @@ setup.
 - MCTS (UCB1 + RAVE/AMAF), short-term tactics (win, block, bridge defence), Union-Find
   rollouts that check for a win in O(α(n)) per move, and a Dijkstra heuristic.
 - Plays either colour, by mapping the board to a canonical form.
-- 415 tests and 98% coverage. A move-by-move equivalence test against the original
+- 417 tests and 98% coverage. A move-by-move equivalence test against the original
   implementation guards the refactor.
 - Benchmarks with Wilson confidence intervals: ablation, scaling with thinking time, and
   Union-Find throughput. Every number below comes from a run saved in [`results/`](results/).
@@ -39,18 +39,21 @@ pip install -e ".[api,dev]"
 hexai play --size 7 --time 2 --human-color red
 ```
 
+A real session, after typing `d4`:
+
 ```
+Agent is thinking...
+Agent plays e4 (mcts, 10435 iterations, 2.0s)
       a b c d e f g
       B B B B B B B
  1 R| . . . . . . . |R
   2 R| . . . . . . . |R
-   3 R| . . . R . . . |R
-    4 R| . . . b . . . |R
+   3 R| . . . . . . . |R
+    4 R| . . . R b . . |R
      5 R| . . . . . . . |R
       6 R| . . . . . . . |R
        7 R| . . . . . . . |R
             B B B B B B B
-Agent plays d4 (mcts, 9312 iterations, 2.0s)
 red >
 ```
 
@@ -73,13 +76,13 @@ Or without Docker (SQLite): `uvicorn api.main:app --reload`, served on port 8000
 curl -s -X POST localhost:8000/v1/move -H 'Content-Type: application/json' \
   -d '{"board": [[0,0,0,0,0],[0,0,0,0,0],[0,0,1,0,0],[0,0,0,0,0],[0,0,0,0,0]],
        "player": -1, "time_budget": 1.0}'
-# {"action":13,"row":2,"col":3,"iterations":3954,"elapsed_ms":1000.4,"source":"mcts"}
+# {"action":13,"row":2,"col":3,"iterations":8186,"elapsed_ms":1000.94,"source":"mcts"}
 ```
 
 **Tests and benchmarks**
 
 ```bash
-pytest --cov=hexai --cov=api          # 415 tests
+pytest --cov=hexai --cov=api          # 417 tests
 ruff check . && ruff format --check .
 hexai bench --quick                   # about 30 s smoke run, written to results/quick/
 hexai bench                           # full suite (see results/*_meta.json for exact parameters)
@@ -175,7 +178,83 @@ themselves. Tests check this property, check that winners swap correctly, and ch
 
 ## Results
 
-RESULTS_PLACEHOLDER
+All numbers below come from benchmark runs saved in [`results/`](results/). Each run
+records its exact command, parameters and machine in `*_meta.json`, and
+[`results/README.md`](results/README.md) lists the commands. Setup: 7×7 board, matches
+balanced across colour × who moves first, 95% Wilson confidence intervals. Machine: a
+16-thread Windows laptop, Python 3.11. The time-bounded runs (scaling, throughput) were
+measured on battery power; see the caveats in `results/README.md`.
+
+### 1. Ablation at a fixed budget (1,000 iterations per move, 200 games per matchup)
+
+![Ablation](results/ablation.png)
+
+| Full agent vs. | Win rate | 95% CI | Wins moving 1st | Wins moving 2nd |
+|---|---:|---|---:|---:|
+| itself (mirror) | 50.5% | 43.6–57.4% | 86/100 | 15/100 |
+| no RAVE | **74.0%** | 67.5–79.6% | 95/100 | 53/100 |
+| no tactics | 48.0% | 41.2–54.9% | 83/100 | 13/100 |
+| Dijkstra ordering: `legacy` | 46.5% | 39.7–53.4% | 81/100 | 12/100 |
+| Dijkstra ordering: `off` | 53.0% | 46.1–59.8% | 90/100 | 16/100 |
+| pure MCTS (no RAVE, tactics or ordering) | **66.0%** | 59.2–72.2% | 86/100 | 46/100 |
+| random | 100% | 98.1–100% | 100/100 | 100/100 |
+
+- **Moving first dominates 7×7 Hex.** In the mirror match the first player wins 85.5% of
+  games, and the average game lasts 13.7 moves, close to the minimum of 13. Most of the
+  signal therefore comes from the games where the stronger agent has to win *as the
+  second player*.
+- **RAVE is the component that matters at this budget**: 74% against the same agent
+  without RAVE, and 53/100 wins when moving second against it.
+- **Tactics and Dijkstra ordering have no measurable effect.** Every CI contains 50%. The
+  ordering result is expected: the search stops at the root until *every* root candidate
+  has been expanded once, so the order only changes *when* a child is created, not
+  *whether* it is. The bug fix (`fixed` vs. `legacy`) is correct but does not change
+  playing strength here.
+- The reproducibility claim was checked: the 1,000-iteration ablation was run three times
+  and gave identical results.
+
+### 2. Scaling with thinking time (full agent vs. pure MCTS, 200 games per budget)
+
+![Scaling](results/scaling.png)
+
+| Time / move | Win rate vs. pure MCTS | 95% CI |
+|---:|---:|---|
+| 0.1 s | **82.0%** | 76.1–86.7% |
+| 0.5 s | 64.0% | 57.1–70.3% |
+| 1.0 s | 52.5% | 45.6–59.3% |
+| 2.0 s | **40.5%** | 33.9–47.4% |
+
+The full agent's advantage **shrinks as the budget grows, and at 2 s it is significantly
+worse than plain MCTS**. Follow-up runs to locate the cause:
+
+| Check | Result | Source |
+|---|---|---|
+| Is the full agent just slower per iteration? | Partly: 5,050 vs. 5,818 iterations/s (0.87×). Too small to explain the drop on its own | [`throughput.md`](results/throughput.md) |
+| Same gap at an equal *iteration* budget (10,000/move)? | Yes: **39.0%** (32.5–45.9%) vs. pure MCTS. So it is algorithmic, not speed | [`ablation_10k`](results/ablation_10k/ablation.md) |
+| Is it RAVE? (full vs. no RAVE at 10,000) | 51.5% (44.6–58.3%): RAVE's 1,000-iteration advantage disappears, but it does not hurt | same |
+| Is it the tactics? (full vs. no tactics at 10,000) | 49.0% (42.2–55.9%): no effect either | [`ablation_10k_tactics`](results/ablation_10k_tactics/ablation.md) |
+
+So **RAVE helps a lot when simulations are scarce (the classic RAVE result) and becomes
+neutral with many simulations.** Yet no single component, removed on its own, explains why
+pure MCTS wins at high budgets. With first-move win rates of 89–98.5% at 10,000 iterations,
+results come down to a handful of second-player wins, and pairwise results need not be
+transitive. A round-robin across variants at high budgets, and tuning `K` and `C`, are the
+next experiments. **This is an open question, not a solved one.**
+
+### 3. Incremental vs. rebuilt Union-Find (iterations per second, 2 s searches, 5 positions per size)
+
+![Union-Find throughput](results/perf.png)
+
+| Board | Incremental UF | Rebuilt UF | Speed-up |
+|---|---:|---:|---:|
+| 5×5 | 8,068 | 3,130 | 2.6× |
+| 7×7 | 4,880 | 924 | 5.3× |
+| 9×9 | 3,301 | 376 | 8.8× |
+| 11×11 | 2,363 | 165 | **14.3×** |
+
+The slow variant runs the same search and picks exactly the same moves (a test checks
+this), but recomputes connectivity from scratch at every state. The gap grows with board
+size, as expected: O(α(n)) per move against O(n²) per state.
 
 ---
 
