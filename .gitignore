@@ -1,0 +1,38 @@
+# Personal / private material (never commit)
+original/
+agente.py
+
+# Environment
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Local databases
+*.db
+*.sqlite3
+
+# Heavy raw benchmark output
+results/raw/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Working instructions for the coding agent (kept local)
+PROMPT.md
