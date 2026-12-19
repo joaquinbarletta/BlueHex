@@ -12,6 +12,13 @@ writes a CSV (summary), a Markdown table, a PNG (where useful), a per-game CSV
 | `scaling.*` | full vs. pure MCTS, 200 games per budget | 0.1 / 0.5 / 1 / 2 s per move | `... --only scaling --scaling-games 200 --time-workers 8` |
 | `perf.*` | MCTS iterations/s, incremental vs. rebuilt Union-Find | 2 s per search, 5 positions per size | `... --only perf --perf-time 2` |
 | `throughput.*` | iterations/s of full agent vs. pure MCTS | 2 s per search | `... --only throughput --perf-time 2` |
+| `ablation_seed_1000/`, `_2000/`, `_3000/` | main ablation repeated with other base seeds | 1,000 iterations/move | `... --only ablation --games 200 --iterations 1000 --seed 1000 --out results/ablation_seed_1000` (same for 2000, 3000) |
+| `filter_10k/` | full without candidate filter vs. pure MCTS; pure MCTS with vs. without filter | 10,000 iterations/move | `... --only filter --iterations 10000 --games 200 --out results/filter_10k` |
+| `swap/` | full vs. mirror / no RAVE / pure MCTS, swap off and on, 7×7 and 9×9 | 1,000 iterations/move | `... --only swap --swap-sizes 7 9 --iterations 1000 --games 200 --out results/swap` |
+| `cexplore_1k/` | full at C ∈ {0.3, 0.5, 1.0, 1.4}, RAVE on/off, vs. pure MCTS (C = 1.0), 200 games | 1,000 iterations/move | `... --only cexplore --iterations 1000 --games 200 --out results/cexplore_1k` |
+| `cexplore_10k/` | same sweep, **exploratory** (100 games per cell) | 10,000 iterations/move | `... --only cexplore --iterations 10000 --games 100 --out results/cexplore_10k` |
+| `analysis.md`, `game_length.png` | per-game analysis of every `*_games.csv`: win rates by colour × who opens, colour symmetry, opener vs. effective first with swap, game length | – | `python benchmarks/analyze.py` |
+| `seeds.md` | per-seed win rates, SD, binomial SD and pooled CI for the main ablation | – | `python benchmarks/analyze.py` |
 
 Machine: Windows 11 laptop, 16 logical CPUs, Python 3.11.2.
 
@@ -24,5 +31,18 @@ Machine: Windows 11 laptop, 16 logical CPUs, Python 3.11.2.
   but absolute iterations/second on mains power may be higher. Relative comparisons hold
   because both sides ran under the same conditions. Newer runs record `on_ac_power` in
   `*_meta.json`.
+- The second-round runs (`ablation_seed_*`, `filter_10k`, `swap`, `cexplore_*`) ran on
+  mains power (`on_ac_power: true`), 14 workers. They are iteration-bounded, so their
+  results do not depend on machine speed. The first `filter_10k` matchup took unusually
+  long: summed search time 66,661 s vs. 9,409 s for the second (`a_time`/`b_time` in
+  `filter.csv`). The same agent, pure MCTS with the filter, took 37,600 s in the first
+  matchup and 4,800 s in the second for the same iteration budget, and single-process
+  profiling showed similar per-search times for all variants. So this was machine state
+  (the laptop had just been plugged in at a low battery level), not the algorithm, and
+  the results are unaffected.
+- `ablation_10k_tactics` ran on battery power; like all iteration-bounded runs, its
+  results do not depend on that.
+- In the main README, a result whose CI contains 50% is reported as "no significant
+  difference".
 - 95% confidence intervals are Wilson score intervals over games. Each matchup is
   balanced across colour × who-moves-first.

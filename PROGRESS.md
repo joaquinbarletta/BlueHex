@@ -98,7 +98,7 @@ Ver "Estado final y pendientes" al final.
 
 ## Estado final y pendientes
 
-- Todas las fases completas. 417 tests, cobertura 98% (`hexai` + `api`), ruff limpio.
+- Todas las fases completas. 442 tests (tras la ronda 2), cobertura 98% (`hexai` + `api`), ruff limpio.
 - **Requiere tu decisión / acción:**
   1. Push a GitHub (no hecho). Reemplazar `OWNER` en los badges y el `git clone` del README. La historia ya fue reescrita sin el apellido en contenidos (ver DEV_LOG #10); autor/committer: `Joaco` + email noreply de GitHub, fijado en `.git/config` del repo.
   2. Deploy en Cloud Run (no hecho; comandos en `docs/DEPLOY.md`).
@@ -108,7 +108,7 @@ Ver "Estado final y pendientes" al final.
   6. `LICENSE` tiene titular genérico ("The HexAI authors"): poné tu nombre si querés.
   7. Aviso de deprecación de Starlette (`httpx` → `httpx2` en `TestClient`): solo un warning en tests.
 
-## Ronda 2 — experimentos pedidos antes de cerrar resultados (en curso)
+## Ronda 2 — experimentos pedidos antes de cerrar resultados ✅
 
 Hecho (código, commit `b050f0c`):
 - `AgentConfig.use_candidate_filtering` (`MCTS.candidates`: filtro o todas las celdas vacías). Con el filtro activado el comportamiento es idéntico (equivalencia con el original sigue pasando).
@@ -122,4 +122,14 @@ Observado con los datos existentes (antes de las corridas nuevas):
 - Mediana de largo de partida en 7×7 = 13 jugadas, el mínimo posible; ~94% de las partidas espejo terminan en ≤ 15. El defensor casi nunca desvía al atacante. Hipótesis consistente con la del autor: el filtro de candidatos impide bloquear a distancia.
 - Espejo, 7×7: +1 gana 80/100 abriendo vs. −1 91/100 (p = 0,027); sobre todos los emparejamientos 83,0% vs. 83,1% (p = 0,96). El test determinista descarta un bug de canonicalización; se espera que sea ruido (las semillas suman 600 partidas espejo más).
 
-Corridas en cola (esperan alimentación de red; la notebook estaba a batería, 11%): filtro@10k, ablación con semillas 1000/2000/3000, swap 7×7 y 9×9, barrido de C a 1k (200 partidas) y 10k (100 partidas). Semillas 1000/2000/3000 (no 1/2/3) para que ninguna partida comparta semillas de agente con la corrida de semilla 0.
+Corridas (todas con alimentación de red, 14 workers, cola de 10:48 a 14:11, todas rc=0; 12.200 partidas analizadas). Semillas 1000/2000/3000 (no 1/2/3) para que ninguna partida comparta semillas de agente con la corrida de semilla 0.
+
+Resultados y estado de cada hipótesis (detalle en README §Results y `results/`):
+- **Filtro de candidatos a 10k (hipótesis: el filtro explica la derrota contra MCTS puro) → NO confirmada.** Completo sin filtro vs. puro 17,5% [12,9–23,4] (con filtro era 39,0%); puro con filtro vs. puro sin filtro 80,5% [74,5–85,4]. El filtro ayuda también con presupuesto alto; no hay trade-off que documentar. Progressive widening queda como trabajo futuro (no implementado). La observación previa ("el filtro impide bloquear a distancia") queda refutada como explicación.
+- **Sesgo de color / canonicalización → descartado** por el test determinista de espejo. En el README se presenta así, sin p-valores. Con todos los datos: el color que abre gana 75,2% como +1 y 76,1% como −1 (todos los emparejamientos salvo random).
+- **Semillas → estable.** 4 semillas: mismos veredictos en todas; SD entre semillas 1,3–2,7 pp, menor que la binomial esperada (3,2–3,5 pp). Agrupado (800 partidas): sin RAVE 70,5% [67,2–73,6], puro 67,6% [64,3–70,8]; espejo, sin tácticas, `legacy`, `off`: sin diferencia significativa.
+- **Largo de partida:** 7×7 mediana 13–14 (mínimo 13); 9×9 mediana 19–21 (mínimo 17); con swap algo más largas.
+- **Swap (7×7 y 9×9, 1k it):** no cambia significativamente ningún winrate del agente (intervalos superpuestos en todas las filas). El agente hace swap 86% (7×7) y 61% (9×9) en espejo; quien termina con la primera piedra gana 80,0% (7×7) y 64,5% (9×9): el swap traslada la ventaja, no la elimina (la apertura es siempre el centro por el filtro).
+- **Barrido de C:** a 1k, con RAVE todos los C le ganan al puro (62,0–71,5%) y sin RAVE ninguno (C=1,4 significativamente peor); intervalos superpuestos dentro de cada columna. A 10k (exploratorio, 100 partidas) también superpuestos: no se elige "mejor C".
+- **Bugs:** ninguno nuevo en esta ronda (nada para DEV_LOG). Anomalía no-bug: el primer emparejamiento de `filter_10k` tardó ~7× más (mismo agente, misma cantidad de iteraciones, 37.600 s vs 4.800 s): estado de la máquina; resultados por iteraciones, no afectados. Documentado en `results/README.md`.
+- Tests: 442, cobertura 98%. **Sin push** hasta revisión.

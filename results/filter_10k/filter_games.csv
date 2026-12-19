@@ -1,0 +1,401 @@
+a,b,game,a_player,first_player,winner,a_won,moves,size,swapped,a_time_s,b_time_s,swap_rule
+"full, no filter",pure MCTS,0,1,1,-1,0,14,7,0,26.2508,22.2195,0
+"full, no filter",pure MCTS,1,-1,-1,-1,1,15,7,0,25.6831,26.7064,0
+"full, no filter",pure MCTS,2,1,-1,-1,0,13,7,0,15.5488,23.8403,0
+"full, no filter",pure MCTS,3,-1,1,1,0,15,7,0,25.961,26.6162,0
+"full, no filter",pure MCTS,4,1,1,-1,0,18,7,0,31.0477,29.6205,0
+"full, no filter",pure MCTS,5,-1,-1,1,0,14,7,0,26.7197,22.5895,0
+"full, no filter",pure MCTS,6,1,-1,-1,0,15,7,0,25.7885,27.8289,0
+"full, no filter",pure MCTS,7,-1,1,1,0,13,7,0,21.6191,25.1267,0
+"full, no filter",pure MCTS,8,1,1,-1,0,14,7,0,27.4746,22.4915,0
+"full, no filter",pure MCTS,9,-1,-1,1,0,14,7,0,26.6509,22.4813,0
+"full, no filter",pure MCTS,10,1,-1,-1,0,21,7,0,28.6585,36.3234,0
+"full, no filter",pure MCTS,11,-1,1,1,0,19,7,0,29.2411,33.1114,0
+"full, no filter",pure MCTS,12,1,1,-1,0,14,7,0,27.4074,22.6965,0
+"full, no filter",pure MCTS,13,-1,-1,1,0,14,7,0,27.371,22.0885,0
+"full, no filter",pure MCTS,14,1,-1,-1,0,13,7,0,19.979,23.4648,0
+"full, no filter",pure MCTS,15,-1,1,1,0,21,7,0,25.878,37.0569,0
+"full, no filter",pure MCTS,16,1,1,-1,0,14,7,0,23.3411,19.6888,0
+"full, no filter",pure MCTS,17,-1,-1,1,0,14,7,0,23.703,21.4235,0
+"full, no filter",pure MCTS,18,1,-1,-1,0,19,7,0,26.7828,34.5176,0
+"full, no filter",pure MCTS,19,-1,1,1,0,17,7,0,27.0631,28.1316,0
+"full, no filter",pure MCTS,20,1,1,-1,0,14,7,0,23.8945,20.7847,0
+"full, no filter",pure MCTS,21,-1,-1,-1,1,15,7,0,27.4509,23.4893,0
+"full, no filter",pure MCTS,22,1,-1,-1,0,13,7,0,19.7119,20.0233,0
+"full, no filter",pure MCTS,23,-1,1,1,0,13,7,0,15.9851,21.5564,0
+"full, no filter",pure MCTS,24,1,1,-1,0,16,7,0,27.378,25.5906,0
+"full, no filter",pure MCTS,25,-1,-1,1,0,20,7,0,36.387,31.1984,0
+"full, no filter",pure MCTS,26,1,-1,-1,0,17,7,0,30.8444,28.6978,0
+"full, no filter",pure MCTS,27,-1,1,1,0,23,7,0,39.1027,39.594,0
+"full, no filter",pure MCTS,28,1,1,1,1,13,7,0,25.2933,22.5426,0
+"full, no filter",pure MCTS,29,-1,-1,1,0,14,7,0,27.2983,23.2136,0
+"full, no filter",pure MCTS,30,1,-1,-1,0,13,7,0,25.664,23.5199,0
+"full, no filter",pure MCTS,31,-1,1,1,0,13,7,0,23.8243,21.4411,0
+"full, no filter",pure MCTS,32,1,1,-1,0,18,7,0,36.209,31.0126,0
+"full, no filter",pure MCTS,33,-1,-1,-1,1,17,7,0,32.3877,28.7784,0
+"full, no filter",pure MCTS,34,1,-1,-1,0,13,7,0,24.1843,23.661,0
+"full, no filter",pure MCTS,35,-1,1,1,0,15,7,0,21.4506,29.9954,0
+"full, no filter",pure MCTS,36,1,1,1,1,13,7,0,27.8635,20.5356,0
+"full, no filter",pure MCTS,37,-1,-1,-1,1,13,7,0,27.7213,21.5031,0
+"full, no filter",pure MCTS,38,1,-1,-1,0,13,7,0,21.1973,23.9074,0
+"full, no filter",pure MCTS,39,-1,1,1,0,13,7,0,24.5904,25.3079,0
+"full, no filter",pure MCTS,40,1,1,1,1,13,7,0,29.5898,22.1487,0
+"full, no filter",pure MCTS,41,-1,-1,1,0,22,7,0,41.2969,34.8905,0
+"full, no filter",pure MCTS,42,1,-1,-1,0,13,7,0,23.3259,25.9118,0
+"full, no filter",pure MCTS,43,-1,1,1,0,13,7,0,21.3914,25.2448,0
+"full, no filter",pure MCTS,44,1,1,-1,0,16,7,0,27.1947,29.4419,0
+"full, no filter",pure MCTS,45,-1,-1,1,0,28,7,0,43.7031,48.5384,0
+"full, no filter",pure MCTS,46,1,-1,-1,0,13,7,0,24.9673,23.0213,0
+"full, no filter",pure MCTS,47,-1,1,1,0,13,7,0,23.8116,23.6775,0
+"full, no filter",pure MCTS,48,1,1,-1,0,14,7,0,27.8723,23.8147,0
+"full, no filter",pure MCTS,49,-1,-1,1,0,14,7,0,27.8598,23.6307,0
+"full, no filter",pure MCTS,50,1,-1,-1,0,13,7,0,23.7291,23.0511,0
+"full, no filter",pure MCTS,51,-1,1,1,0,13,7,0,22.4848,24.404,0
+"full, no filter",pure MCTS,52,1,1,-1,0,16,7,0,28.8924,25.9907,0
+"full, no filter",pure MCTS,53,-1,-1,1,0,22,7,0,39.1528,33.5028,0
+"full, no filter",pure MCTS,54,1,-1,-1,0,13,7,0,20.7432,23.082,0
+"full, no filter",pure MCTS,55,-1,1,1,0,27,7,0,42.4421,49.7931,0
+"full, no filter",pure MCTS,56,1,1,-1,0,14,7,0,26.5957,22.3646,0
+"full, no filter",pure MCTS,57,-1,-1,1,0,20,7,0,37.6449,35.349,0
+"full, no filter",pure MCTS,58,1,-1,-1,0,13,7,0,23.397,22.6463,0
+"full, no filter",pure MCTS,59,-1,1,1,0,15,7,0,26.5,29.5318,0
+"full, no filter",pure MCTS,60,1,1,1,1,17,7,0,31.3084,30.2987,0
+"full, no filter",pure MCTS,61,-1,-1,1,0,20,7,0,40.1186,37.1882,0
+"full, no filter",pure MCTS,62,1,-1,-1,0,13,7,0,19.5908,24.3446,0
+"full, no filter",pure MCTS,63,-1,1,1,0,13,7,0,23.459,24.9523,0
+"full, no filter",pure MCTS,64,1,1,-1,0,20,7,0,39.7237,35.7459,0
+"full, no filter",pure MCTS,65,-1,-1,1,0,14,7,0,22.3719,23.0568,0
+"full, no filter",pure MCTS,66,1,-1,-1,0,13,7,0,22.524,23.4626,0
+"full, no filter",pure MCTS,67,-1,1,1,0,13,7,0,23.4069,24.5381,0
+"full, no filter",pure MCTS,68,1,1,-1,0,14,7,0,27.7447,24.2846,0
+"full, no filter",pure MCTS,69,-1,-1,1,0,14,7,0,28.185,23.8438,0
+"full, no filter",pure MCTS,70,1,-1,-1,0,15,7,0,28.0585,28.5123,0
+"full, no filter",pure MCTS,71,-1,1,1,0,13,7,0,23.4767,24.7339,0
+"full, no filter",pure MCTS,72,1,1,-1,0,14,7,0,24.6651,26.0401,0
+"full, no filter",pure MCTS,73,-1,-1,1,0,24,7,0,44.6589,45.8917,0
+"full, no filter",pure MCTS,74,1,-1,-1,0,17,7,0,32.5256,33.6328,0
+"full, no filter",pure MCTS,75,-1,1,1,0,13,7,0,19.0886,26.1974,0
+"full, no filter",pure MCTS,76,1,1,1,1,13,7,0,28.4158,21.8029,0
+"full, no filter",pure MCTS,77,-1,-1,1,0,14,7,0,28.9014,24.9425,0
+"full, no filter",pure MCTS,78,1,-1,-1,0,13,7,0,19.4883,25.8271,0
+"full, no filter",pure MCTS,79,-1,1,1,0,19,7,0,32.6628,36.7934,0
+"full, no filter",pure MCTS,80,1,1,1,1,15,7,0,33.5775,28.4248,0
+"full, no filter",pure MCTS,81,-1,-1,-1,1,13,7,0,29.1524,23.2852,0
+"full, no filter",pure MCTS,82,1,-1,-1,0,13,7,0,24.001,25.807,0
+"full, no filter",pure MCTS,83,-1,1,1,0,13,7,0,19.4497,26.5544,0
+"full, no filter",pure MCTS,84,1,1,-1,0,14,7,0,24.012,25.5501,0
+"full, no filter",pure MCTS,85,-1,-1,-1,1,13,7,0,28.9833,23.7261,0
+"full, no filter",pure MCTS,86,1,-1,-1,0,13,7,0,24.3215,25.4166,0
+"full, no filter",pure MCTS,87,-1,1,-1,1,16,7,0,29.3469,32.125,0
+"full, no filter",pure MCTS,88,1,1,-1,0,22,7,0,44.5703,40.6854,0
+"full, no filter",pure MCTS,89,-1,-1,1,0,14,7,0,28.9367,24.615,0
+"full, no filter",pure MCTS,90,1,-1,-1,0,13,7,0,19.5146,25.7528,0
+"full, no filter",pure MCTS,91,-1,1,1,0,13,7,0,23.919,25.8286,0
+"full, no filter",pure MCTS,92,1,1,-1,0,14,7,0,28.8925,25.2801,0
+"full, no filter",pure MCTS,93,-1,-1,1,0,14,7,0,29.44,25.5753,0
+"full, no filter",pure MCTS,94,1,-1,-1,0,21,7,0,31.5797,42.455,0
+"full, no filter",pure MCTS,95,-1,1,1,0,13,7,0,24.3029,25.5459,0
+"full, no filter",pure MCTS,96,1,1,1,1,15,7,0,28.7437,28.3834,0
+"full, no filter",pure MCTS,97,-1,-1,1,0,14,7,0,24.3858,25.1583,0
+"full, no filter",pure MCTS,98,1,-1,-1,0,13,7,0,19.7911,27.3443,0
+"full, no filter",pure MCTS,99,-1,1,1,0,13,7,0,19.7819,26.829,0
+"full, no filter",pure MCTS,100,1,1,-1,0,18,7,0,37.4313,33.2361,0
+"full, no filter",pure MCTS,101,-1,-1,1,0,14,7,0,20.1934,26.5637,0
+"full, no filter",pure MCTS,102,1,-1,-1,0,15,7,0,29.1186,30.7611,0
+"full, no filter",pure MCTS,103,-1,1,1,0,13,7,0,24.901,26.6135,0
+"full, no filter",pure MCTS,104,1,1,-1,0,14,7,0,28.9488,24.2745,0
+"full, no filter",pure MCTS,105,-1,-1,-1,1,13,7,0,28.989,22.8684,0
+"full, no filter",pure MCTS,106,1,-1,-1,0,13,7,0,20.1553,26.7067,0
+"full, no filter",pure MCTS,107,-1,1,1,0,13,7,0,23.9046,25.2364,0
+"full, no filter",pure MCTS,108,1,1,-1,0,14,7,0,29.3496,24.9583,0
+"full, no filter",pure MCTS,109,-1,-1,1,0,14,7,0,30.2026,24.8096,0
+"full, no filter",pure MCTS,110,1,-1,-1,0,13,7,0,19.4145,26.5199,0
+"full, no filter",pure MCTS,111,-1,1,1,0,13,7,0,24.7602,26.722,0
+"full, no filter",pure MCTS,112,1,1,1,1,13,7,0,28.7278,23.3892,0
+"full, no filter",pure MCTS,113,-1,-1,-1,1,21,7,0,46.952,41.9063,0
+"full, no filter",pure MCTS,114,1,-1,-1,0,15,7,0,29.1537,31.0693,0
+"full, no filter",pure MCTS,115,-1,1,1,0,13,7,0,25.143,26.7481,0
+"full, no filter",pure MCTS,116,1,1,-1,0,14,7,0,29.2799,24.1684,0
+"full, no filter",pure MCTS,117,-1,-1,1,0,14,7,0,29.258,25.5176,0
+"full, no filter",pure MCTS,118,1,-1,-1,0,13,7,0,24.8371,25.891,0
+"full, no filter",pure MCTS,119,-1,1,1,0,13,7,0,25.1637,27.755,0
+"full, no filter",pure MCTS,120,1,1,1,1,13,7,0,29.7106,23.6346,0
+"full, no filter",pure MCTS,121,-1,-1,-1,1,15,7,0,30.0905,28.626,0
+"full, no filter",pure MCTS,122,1,-1,-1,0,13,7,0,26.226,27.466,0
+"full, no filter",pure MCTS,123,-1,1,1,0,19,7,0,33.007,38.6484,0
+"full, no filter",pure MCTS,124,1,1,-1,0,20,7,0,43.7906,38.1482,0
+"full, no filter",pure MCTS,125,-1,-1,1,0,16,7,0,34.7329,31.2067,0
+"full, no filter",pure MCTS,126,1,-1,-1,0,13,7,0,25.9949,27.2777,0
+"full, no filter",pure MCTS,127,-1,1,1,0,15,7,0,30.0744,30.1845,0
+"full, no filter",pure MCTS,128,1,1,-1,0,16,7,0,30.3325,30.9132,0
+"full, no filter",pure MCTS,129,-1,-1,1,0,14,7,0,30.6259,25.6351,0
+"full, no filter",pure MCTS,130,1,-1,-1,0,13,7,0,24.779,26.935,0
+"full, no filter",pure MCTS,131,-1,1,1,0,13,7,0,19.6525,27.4593,0
+"full, no filter",pure MCTS,132,1,1,1,1,21,7,0,45.2542,39.3222,0
+"full, no filter",pure MCTS,133,-1,-1,-1,1,13,7,0,30.1573,24.0027,0
+"full, no filter",pure MCTS,134,1,-1,-1,0,15,7,0,29.2252,29.4204,0
+"full, no filter",pure MCTS,135,-1,1,1,0,13,7,0,20.6841,27.4675,0
+"full, no filter",pure MCTS,136,1,1,-1,0,14,7,0,30.0999,24.7519,0
+"full, no filter",pure MCTS,137,-1,-1,-1,1,17,7,0,38.4803,33.7981,0
+"full, no filter",pure MCTS,138,1,-1,-1,0,13,7,0,20.5707,26.4902,0
+"full, no filter",pure MCTS,139,-1,1,1,0,13,7,0,24.7988,26.0979,0
+"full, no filter",pure MCTS,140,1,1,-1,0,14,7,0,29.6099,25.0694,0
+"full, no filter",pure MCTS,141,-1,-1,1,0,14,7,0,30.067,24.3206,0
+"full, no filter",pure MCTS,142,1,-1,-1,0,13,7,0,24.3018,25.8567,0
+"full, no filter",pure MCTS,143,-1,1,1,0,13,7,0,24.6115,25.9512,0
+"full, no filter",pure MCTS,144,1,1,-1,0,20,7,0,43.3104,38.2575,0
+"full, no filter",pure MCTS,145,-1,-1,-1,1,13,7,0,29.2281,24.397,0
+"full, no filter",pure MCTS,146,1,-1,-1,0,13,7,0,24.3205,25.8659,0
+"full, no filter",pure MCTS,147,-1,1,1,0,13,7,0,24.7064,28.0543,0
+"full, no filter",pure MCTS,148,1,1,1,1,19,7,0,43.3593,37.5486,0
+"full, no filter",pure MCTS,149,-1,-1,-1,1,13,7,0,31.2502,25.0893,0
+"full, no filter",pure MCTS,150,1,-1,-1,0,19,7,0,38.783,39.0713,0
+"full, no filter",pure MCTS,151,-1,1,1,0,13,7,0,25.6808,26.491,0
+"full, no filter",pure MCTS,152,1,1,-1,0,20,7,0,42.7475,38.3385,0
+"full, no filter",pure MCTS,153,-1,-1,-1,1,13,7,0,30.7125,24.8197,0
+"full, no filter",pure MCTS,154,1,-1,-1,0,15,7,0,30.1166,30.5979,0
+"full, no filter",pure MCTS,155,-1,1,1,0,25,7,0,43.6251,49.2883,0
+"full, no filter",pure MCTS,156,1,1,1,1,13,7,0,30.1293,24.1899,0
+"full, no filter",pure MCTS,157,-1,-1,1,0,22,7,0,44.5551,38.0495,0
+"full, no filter",pure MCTS,158,1,-1,-1,0,13,7,0,24.9455,25.7261,0
+"full, no filter",pure MCTS,159,-1,1,1,0,13,7,0,20.6769,27.659,0
+"full, no filter",pure MCTS,160,1,1,-1,0,14,7,0,25.9034,24.5866,0
+"full, no filter",pure MCTS,161,-1,-1,1,0,14,7,0,28.1347,24.3144,0
+"full, no filter",pure MCTS,162,1,-1,-1,0,17,7,0,27.4843,33.5463,0
+"full, no filter",pure MCTS,163,-1,1,1,0,13,7,0,23.5063,24.1964,0
+"full, no filter",pure MCTS,164,1,1,-1,0,20,7,0,40.287,35.9067,0
+"full, no filter",pure MCTS,165,-1,-1,1,0,14,7,0,28.3619,24.1796,0
+"full, no filter",pure MCTS,166,1,-1,-1,0,15,7,0,23.7153,30.2726,0
+"full, no filter",pure MCTS,167,-1,1,1,0,13,7,0,18.6127,25.3132,0
+"full, no filter",pure MCTS,168,1,1,-1,0,14,7,0,28.2623,24.7024,0
+"full, no filter",pure MCTS,169,-1,-1,-1,1,13,7,0,27.5489,22.1724,0
+"full, no filter",pure MCTS,170,1,-1,1,1,16,7,0,32.0162,30.5547,0
+"full, no filter",pure MCTS,171,-1,1,1,0,13,7,0,24.5671,24.3718,0
+"full, no filter",pure MCTS,172,1,1,-1,0,18,7,0,27.6854,33.044,0
+"full, no filter",pure MCTS,173,-1,-1,-1,1,13,7,0,28.4347,21.6409,0
+"full, no filter",pure MCTS,174,1,-1,-1,0,13,7,0,19.2799,26.5802,0
+"full, no filter",pure MCTS,175,-1,1,1,0,13,7,0,24.7318,24.1727,0
+"full, no filter",pure MCTS,176,1,1,-1,0,22,7,0,43.7693,36.6442,0
+"full, no filter",pure MCTS,177,-1,-1,-1,1,13,7,0,28.9031,23.9844,0
+"full, no filter",pure MCTS,178,1,-1,-1,0,13,7,0,19.0154,26.4789,0
+"full, no filter",pure MCTS,179,-1,1,1,0,13,7,0,23.5794,25.7671,0
+"full, no filter",pure MCTS,180,1,1,-1,0,18,7,0,32.7374,32.3599,0
+"full, no filter",pure MCTS,181,-1,-1,1,0,14,7,0,28.1533,24.0633,0
+"full, no filter",pure MCTS,182,1,-1,1,1,16,7,0,31.8503,31.4473,0
+"full, no filter",pure MCTS,183,-1,1,1,0,15,7,0,27.9522,29.6128,0
+"full, no filter",pure MCTS,184,1,1,-1,0,22,7,0,44.4561,4725.1744,0
+"full, no filter",pure MCTS,185,-1,-1,1,0,14,7,0,27.9469,23.8789,0
+"full, no filter",pure MCTS,186,1,-1,-1,0,13,7,0,23.3057,26.2806,0
+"full, no filter",pure MCTS,187,-1,1,1,0,15,7,0,27.8634,28.2746,0
+"full, no filter",pure MCTS,188,1,1,-1,0,14,7,0,28.3197,24.0866,0
+"full, no filter",pure MCTS,189,-1,-1,1,0,22,7,0,42.5973,4723.7684,0
+"full, no filter",pure MCTS,190,1,-1,1,1,16,7,0,4718.9121,30.3877,0
+"full, no filter",pure MCTS,191,-1,1,1,0,13,7,0,3966.9707,24.1975,0
+"full, no filter",pure MCTS,192,1,1,-1,0,14,7,0,28.0737,4711.9295,0
+"full, no filter",pure MCTS,193,-1,-1,-1,1,13,7,0,771.7922,3964.1328,0
+"full, no filter",pure MCTS,194,1,-1,-1,0,13,7,0,4708.4443,22.4387,0
+"full, no filter",pure MCTS,195,-1,1,1,0,13,7,0,4708.1736,21.5144,0
+"full, no filter",pure MCTS,196,1,1,-1,0,14,7,0,24.7394,4707.8079,0
+"full, no filter",pure MCTS,197,-1,-1,-1,1,15,7,0,4710.1111,21.8441,0
+"full, no filter",pure MCTS,198,1,-1,-1,0,13,7,0,19.3617,4708.3869,0
+"full, no filter",pure MCTS,199,-1,1,1,0,21,7,0,24.533,4713.4969,0
+pure MCTS (filter),"pure MCTS, no filter",0,1,1,1,1,13,7,0,18.6181,17.1392,0
+pure MCTS (filter),"pure MCTS, no filter",1,-1,-1,-1,1,13,7,0,19.4848,17.6476,0
+pure MCTS (filter),"pure MCTS, no filter",2,1,-1,1,1,14,7,0,18.7632,20.2109,0
+pure MCTS (filter),"pure MCTS, no filter",3,-1,1,1,0,13,7,0,18.3837,19.6483,0
+pure MCTS (filter),"pure MCTS, no filter",4,1,1,1,1,13,7,0,19.2642,17.1179,0
+pure MCTS (filter),"pure MCTS, no filter",5,-1,-1,-1,1,13,7,0,20.3005,18.0897,0
+pure MCTS (filter),"pure MCTS, no filter",6,1,-1,-1,0,15,7,0,21.6177,22.3354,0
+pure MCTS (filter),"pure MCTS, no filter",7,-1,1,-1,1,14,7,0,19.2462,20.8541,0
+pure MCTS (filter),"pure MCTS, no filter",8,1,1,1,1,13,7,0,20.5788,18.0624,0
+pure MCTS (filter),"pure MCTS, no filter",9,-1,-1,-1,1,15,7,0,23.0545,20.4879,0
+pure MCTS (filter),"pure MCTS, no filter",10,1,-1,-1,0,13,7,0,18.0983,19.7482,0
+pure MCTS (filter),"pure MCTS, no filter",11,-1,1,-1,1,22,7,0,28.6032,29.065,0
+pure MCTS (filter),"pure MCTS, no filter",12,1,1,1,1,15,7,0,22.1711,20.0497,0
+pure MCTS (filter),"pure MCTS, no filter",13,-1,-1,1,0,18,7,0,26.9735,23.7632,0
+pure MCTS (filter),"pure MCTS, no filter",14,1,-1,1,1,18,7,0,24.8883,25.537,0
+pure MCTS (filter),"pure MCTS, no filter",15,-1,1,1,0,17,7,0,23.658,23.9428,0
+pure MCTS (filter),"pure MCTS, no filter",16,1,1,1,1,21,7,0,30.9278,25.9657,0
+pure MCTS (filter),"pure MCTS, no filter",17,-1,-1,-1,1,15,7,0,22.5025,19.8943,0
+pure MCTS (filter),"pure MCTS, no filter",18,1,-1,1,1,14,7,0,19.0334,20.3378,0
+pure MCTS (filter),"pure MCTS, no filter",19,-1,1,1,0,15,7,0,21.1541,22.2539,0
+pure MCTS (filter),"pure MCTS, no filter",20,1,1,1,1,19,7,0,30.2658,24.8241,0
+pure MCTS (filter),"pure MCTS, no filter",21,-1,-1,-1,1,13,7,0,19.1823,17.2892,0
+pure MCTS (filter),"pure MCTS, no filter",22,1,-1,1,1,14,7,0,18.3789,20.126,0
+pure MCTS (filter),"pure MCTS, no filter",23,-1,1,-1,1,14,7,0,19.2548,20.2235,0
+pure MCTS (filter),"pure MCTS, no filter",24,1,1,1,1,13,7,0,19.5014,17.0819,0
+pure MCTS (filter),"pure MCTS, no filter",25,-1,-1,-1,1,23,7,0,34.2383,29.3312,0
+pure MCTS (filter),"pure MCTS, no filter",26,1,-1,1,1,14,7,0,18.9242,19.9306,0
+pure MCTS (filter),"pure MCTS, no filter",27,-1,1,-1,1,14,7,0,18.1762,20.1957,0
+pure MCTS (filter),"pure MCTS, no filter",28,1,1,1,1,25,7,0,35.1992,29.3001,0
+pure MCTS (filter),"pure MCTS, no filter",29,-1,-1,-1,1,13,7,0,18.7047,16.7258,0
+pure MCTS (filter),"pure MCTS, no filter",30,1,-1,1,1,14,7,0,18.8654,19.7175,0
+pure MCTS (filter),"pure MCTS, no filter",31,-1,1,-1,1,16,7,0,22.381,22.1604,0
+pure MCTS (filter),"pure MCTS, no filter",32,1,1,1,1,13,7,0,19.7333,16.9046,0
+pure MCTS (filter),"pure MCTS, no filter",33,-1,-1,-1,1,17,7,0,24.1816,21.9027,0
+pure MCTS (filter),"pure MCTS, no filter",34,1,-1,-1,0,17,7,0,23.2075,23.783,0
+pure MCTS (filter),"pure MCTS, no filter",35,-1,1,-1,1,14,7,0,18.342,20.2291,0
+pure MCTS (filter),"pure MCTS, no filter",36,1,1,1,1,13,7,0,18.7638,16.5019,0
+pure MCTS (filter),"pure MCTS, no filter",37,-1,-1,-1,1,15,7,0,21.8873,18.9854,0
+pure MCTS (filter),"pure MCTS, no filter",38,1,-1,1,1,14,7,0,19.5035,19.8973,0
+pure MCTS (filter),"pure MCTS, no filter",39,-1,1,-1,1,14,7,0,18.3399,19.0898,0
+pure MCTS (filter),"pure MCTS, no filter",40,1,1,1,1,13,7,0,19.5793,16.9778,0
+pure MCTS (filter),"pure MCTS, no filter",41,-1,-1,-1,1,13,7,0,19.1503,16.8357,0
+pure MCTS (filter),"pure MCTS, no filter",42,1,-1,-1,0,17,7,0,23.6167,24.3422,0
+pure MCTS (filter),"pure MCTS, no filter",43,-1,1,-1,1,22,7,0,28.6354,28.6142,0
+pure MCTS (filter),"pure MCTS, no filter",44,1,1,1,1,17,7,0,24.7588,21.7922,0
+pure MCTS (filter),"pure MCTS, no filter",45,-1,-1,-1,1,13,7,0,18.862,16.5007,0
+pure MCTS (filter),"pure MCTS, no filter",46,1,-1,1,1,22,7,0,27.5601,28.2064,0
+pure MCTS (filter),"pure MCTS, no filter",47,-1,1,-1,1,14,7,0,17.2191,19.749,0
+pure MCTS (filter),"pure MCTS, no filter",48,1,1,1,1,13,7,0,17.9429,16.7718,0
+pure MCTS (filter),"pure MCTS, no filter",49,-1,-1,-1,1,13,7,0,18.7965,16.599,0
+pure MCTS (filter),"pure MCTS, no filter",50,1,-1,-1,0,15,7,0,20.3864,21.5741,0
+pure MCTS (filter),"pure MCTS, no filter",51,-1,1,1,0,21,7,0,29.4003,28.6347,0
+pure MCTS (filter),"pure MCTS, no filter",52,1,1,1,1,13,7,0,18.7897,16.7568,0
+pure MCTS (filter),"pure MCTS, no filter",53,-1,-1,-1,1,13,7,0,18.439,16.8589,0
+pure MCTS (filter),"pure MCTS, no filter",54,1,-1,-1,0,13,7,0,17.3287,18.2695,0
+pure MCTS (filter),"pure MCTS, no filter",55,-1,1,-1,1,14,7,0,18.2161,19.5747,0
+pure MCTS (filter),"pure MCTS, no filter",56,1,1,-1,0,28,7,0,40.5109,33.0716,0
+pure MCTS (filter),"pure MCTS, no filter",57,-1,-1,-1,1,15,7,0,22.3027,19.3375,0
+pure MCTS (filter),"pure MCTS, no filter",58,1,-1,1,1,14,7,0,18.6787,19.8618,0
+pure MCTS (filter),"pure MCTS, no filter",59,-1,1,-1,1,14,7,0,17.4443,19.6757,0
+pure MCTS (filter),"pure MCTS, no filter",60,1,1,1,1,13,7,0,19.3515,16.5101,0
+pure MCTS (filter),"pure MCTS, no filter",61,-1,-1,-1,1,13,7,0,19.0205,16.8183,0
+pure MCTS (filter),"pure MCTS, no filter",62,1,-1,-1,0,15,7,0,20.1277,20.8525,0
+pure MCTS (filter),"pure MCTS, no filter",63,-1,1,1,0,15,7,0,20.8343,21.8404,0
+pure MCTS (filter),"pure MCTS, no filter",64,1,1,1,1,13,7,0,19.1995,16.574,0
+pure MCTS (filter),"pure MCTS, no filter",65,-1,-1,-1,1,15,7,0,21.8318,19.098,0
+pure MCTS (filter),"pure MCTS, no filter",66,1,-1,1,1,14,7,0,16.403,19.8008,0
+pure MCTS (filter),"pure MCTS, no filter",67,-1,1,-1,1,20,7,0,28.18,27.8334,0
+pure MCTS (filter),"pure MCTS, no filter",68,1,1,1,1,13,7,0,20.6776,17.0309,0
+pure MCTS (filter),"pure MCTS, no filter",69,-1,-1,-1,1,15,7,0,23.1012,20.227,0
+pure MCTS (filter),"pure MCTS, no filter",70,1,-1,1,1,14,7,0,18.5551,20.9071,0
+pure MCTS (filter),"pure MCTS, no filter",71,-1,1,1,0,19,7,0,29.8887,29.4604,0
+pure MCTS (filter),"pure MCTS, no filter",72,1,1,1,1,13,7,0,20.9458,17.8328,0
+pure MCTS (filter),"pure MCTS, no filter",73,-1,-1,1,0,18,7,0,29.1269,25.5509,0
+pure MCTS (filter),"pure MCTS, no filter",74,1,-1,-1,0,15,7,0,23.289,24.2994,0
+pure MCTS (filter),"pure MCTS, no filter",75,-1,1,-1,1,14,7,0,20.2142,21.9385,0
+pure MCTS (filter),"pure MCTS, no filter",76,1,1,1,1,13,7,0,21.2583,19.0016,0
+pure MCTS (filter),"pure MCTS, no filter",77,-1,-1,-1,1,15,7,0,25.6002,22.192,0
+pure MCTS (filter),"pure MCTS, no filter",78,1,-1,1,1,14,7,0,21.7265,22.668,0
+pure MCTS (filter),"pure MCTS, no filter",79,-1,1,-1,1,14,7,0,21.7175,22.772,0
+pure MCTS (filter),"pure MCTS, no filter",80,1,1,1,1,13,7,0,22.9623,20.3419,0
+pure MCTS (filter),"pure MCTS, no filter",81,-1,-1,-1,1,13,7,0,22.152,19.9784,0
+pure MCTS (filter),"pure MCTS, no filter",82,1,-1,1,1,14,7,0,22.1424,24.1149,0
+pure MCTS (filter),"pure MCTS, no filter",83,-1,1,1,0,17,7,0,27.9237,28.3256,0
+pure MCTS (filter),"pure MCTS, no filter",84,1,1,1,1,13,7,0,21.8919,20.0607,0
+pure MCTS (filter),"pure MCTS, no filter",85,-1,-1,-1,1,19,7,0,34.2213,29.6888,0
+pure MCTS (filter),"pure MCTS, no filter",86,1,-1,1,1,14,7,0,21.792,23.7027,0
+pure MCTS (filter),"pure MCTS, no filter",87,-1,1,-1,1,14,7,0,22.4596,23.9218,0
+pure MCTS (filter),"pure MCTS, no filter",88,1,1,1,1,13,7,0,22.2627,20.3866,0
+pure MCTS (filter),"pure MCTS, no filter",89,-1,-1,-1,1,13,7,0,22.9833,20.4052,0
+pure MCTS (filter),"pure MCTS, no filter",90,1,-1,1,1,14,7,0,23.5138,23.8876,0
+pure MCTS (filter),"pure MCTS, no filter",91,-1,1,1,0,19,7,0,32.9069,32.6674,0
+pure MCTS (filter),"pure MCTS, no filter",92,1,1,1,1,15,7,0,26.0794,23.6329,0
+pure MCTS (filter),"pure MCTS, no filter",93,-1,-1,-1,1,13,7,0,23.3055,20.3251,0
+pure MCTS (filter),"pure MCTS, no filter",94,1,-1,1,1,14,7,0,23.1438,24.1712,0
+pure MCTS (filter),"pure MCTS, no filter",95,-1,1,-1,1,14,7,0,21.704,23.9537,0
+pure MCTS (filter),"pure MCTS, no filter",96,1,1,1,1,13,7,0,22.9104,20.1669,0
+pure MCTS (filter),"pure MCTS, no filter",97,-1,-1,-1,1,23,7,0,39.5988,33.12,0
+pure MCTS (filter),"pure MCTS, no filter",98,1,-1,1,1,20,7,0,33.4546,32.7814,0
+pure MCTS (filter),"pure MCTS, no filter",99,-1,1,1,0,19,7,0,31.1258,32.161,0
+pure MCTS (filter),"pure MCTS, no filter",100,1,1,1,1,13,7,0,22.9872,20.3123,0
+pure MCTS (filter),"pure MCTS, no filter",101,-1,-1,-1,1,13,7,0,23.6426,20.6782,0
+pure MCTS (filter),"pure MCTS, no filter",102,1,-1,1,1,14,7,0,22.3435,23.7971,0
+pure MCTS (filter),"pure MCTS, no filter",103,-1,1,-1,1,14,7,0,22.2697,23.655,0
+pure MCTS (filter),"pure MCTS, no filter",104,1,1,1,1,19,7,0,34.1951,29.1286,0
+pure MCTS (filter),"pure MCTS, no filter",105,-1,-1,-1,1,13,7,0,23.0085,20.1596,0
+pure MCTS (filter),"pure MCTS, no filter",106,1,-1,-1,0,13,7,0,20.8941,22.7983,0
+pure MCTS (filter),"pure MCTS, no filter",107,-1,1,-1,1,14,7,0,21.9876,24.0856,0
+pure MCTS (filter),"pure MCTS, no filter",108,1,1,1,1,13,7,0,22.2892,20.4572,0
+pure MCTS (filter),"pure MCTS, no filter",109,-1,-1,-1,1,13,7,0,22.9073,20.2344,0
+pure MCTS (filter),"pure MCTS, no filter",110,1,-1,1,1,16,7,0,26.1896,26.9526,0
+pure MCTS (filter),"pure MCTS, no filter",111,-1,1,1,0,23,7,0,38.3371,36.2856,0
+pure MCTS (filter),"pure MCTS, no filter",112,1,1,1,1,15,7,0,26.6251,23.6603,0
+pure MCTS (filter),"pure MCTS, no filter",113,-1,-1,-1,1,15,7,0,26.6354,23.4166,0
+pure MCTS (filter),"pure MCTS, no filter",114,1,-1,1,1,20,7,0,31.3384,32.2972,0
+pure MCTS (filter),"pure MCTS, no filter",115,-1,1,-1,1,14,7,0,21.3643,24.039,0
+pure MCTS (filter),"pure MCTS, no filter",116,1,1,1,1,13,7,0,23.137,20.2372,0
+pure MCTS (filter),"pure MCTS, no filter",117,-1,-1,-1,1,13,7,0,22.7643,20.4757,0
+pure MCTS (filter),"pure MCTS, no filter",118,1,-1,1,1,22,7,0,36.4029,35.6149,0
+pure MCTS (filter),"pure MCTS, no filter",119,-1,1,-1,1,14,7,0,21.7265,23.4405,0
+pure MCTS (filter),"pure MCTS, no filter",120,1,1,1,1,13,7,0,23.5248,20.0964,0
+pure MCTS (filter),"pure MCTS, no filter",121,-1,-1,-1,1,13,7,0,22.7056,20.1229,0
+pure MCTS (filter),"pure MCTS, no filter",122,1,-1,-1,0,17,7,0,29.0151,29.0998,0
+pure MCTS (filter),"pure MCTS, no filter",123,-1,1,1,0,15,7,0,24.9332,25.2911,0
+pure MCTS (filter),"pure MCTS, no filter",124,1,1,1,1,13,7,0,24.1536,20.2507,0
+pure MCTS (filter),"pure MCTS, no filter",125,-1,-1,-1,1,13,7,0,22.656,20.4473,0
+pure MCTS (filter),"pure MCTS, no filter",126,1,-1,-1,0,15,7,0,24.081,25.4699,0
+pure MCTS (filter),"pure MCTS, no filter",127,-1,1,1,0,13,7,0,19.3483,22.0573,0
+pure MCTS (filter),"pure MCTS, no filter",128,1,1,1,1,13,7,0,22.8666,20.1862,0
+pure MCTS (filter),"pure MCTS, no filter",129,-1,-1,-1,1,19,7,0,32.8199,29.3947,0
+pure MCTS (filter),"pure MCTS, no filter",130,1,-1,-1,0,13,7,0,19.4086,20.8938,0
+pure MCTS (filter),"pure MCTS, no filter",131,-1,1,1,0,13,7,0,20.7017,23.1735,0
+pure MCTS (filter),"pure MCTS, no filter",132,1,1,1,1,13,7,0,21.561,20.18,0
+pure MCTS (filter),"pure MCTS, no filter",133,-1,-1,-1,1,17,7,0,28.7142,26.4208,0
+pure MCTS (filter),"pure MCTS, no filter",134,1,-1,-1,0,19,7,0,31.4602,30.8004,0
+pure MCTS (filter),"pure MCTS, no filter",135,-1,1,-1,1,14,7,0,23.1203,24.1883,0
+pure MCTS (filter),"pure MCTS, no filter",136,1,1,1,1,13,7,0,22.8489,19.9588,0
+pure MCTS (filter),"pure MCTS, no filter",137,-1,-1,-1,1,13,7,0,22.3019,20.493,0
+pure MCTS (filter),"pure MCTS, no filter",138,1,-1,1,1,14,7,0,23.0178,23.7477,0
+pure MCTS (filter),"pure MCTS, no filter",139,-1,1,-1,1,20,7,0,31.3404,32.6172,0
+pure MCTS (filter),"pure MCTS, no filter",140,1,1,1,1,15,7,0,26.2252,23.34,0
+pure MCTS (filter),"pure MCTS, no filter",141,-1,-1,-1,1,13,7,0,22.4666,20.2358,0
+pure MCTS (filter),"pure MCTS, no filter",142,1,-1,1,1,22,7,0,32.6957,33.3147,0
+pure MCTS (filter),"pure MCTS, no filter",143,-1,1,-1,1,14,7,0,22.2178,23.6852,0
+pure MCTS (filter),"pure MCTS, no filter",144,1,1,-1,0,16,7,0,28.1021,24.9217,0
+pure MCTS (filter),"pure MCTS, no filter",145,-1,-1,-1,1,23,7,0,40.1226,34.111,0
+pure MCTS (filter),"pure MCTS, no filter",146,1,-1,1,1,14,7,0,21.039,23.3671,0
+pure MCTS (filter),"pure MCTS, no filter",147,-1,1,1,0,17,7,0,28.8839,29.224,0
+pure MCTS (filter),"pure MCTS, no filter",148,1,1,1,1,15,7,0,26.826,22.9972,0
+pure MCTS (filter),"pure MCTS, no filter",149,-1,-1,-1,1,15,7,0,26.4213,23.4408,0
+pure MCTS (filter),"pure MCTS, no filter",150,1,-1,1,1,14,7,0,20.7802,23.2525,0
+pure MCTS (filter),"pure MCTS, no filter",151,-1,1,-1,1,14,7,0,22.7627,23.6273,0
+pure MCTS (filter),"pure MCTS, no filter",152,1,1,1,1,13,7,0,22.9384,20.1988,0
+pure MCTS (filter),"pure MCTS, no filter",153,-1,-1,-1,1,13,7,0,21.9929,20.2871,0
+pure MCTS (filter),"pure MCTS, no filter",154,1,-1,1,1,14,7,0,21.9797,23.7867,0
+pure MCTS (filter),"pure MCTS, no filter",155,-1,1,-1,1,14,7,0,21.7362,23.5664,0
+pure MCTS (filter),"pure MCTS, no filter",156,1,1,1,1,17,7,0,29.8132,26.6921,0
+pure MCTS (filter),"pure MCTS, no filter",157,-1,-1,-1,1,15,7,0,26.2279,23.7519,0
+pure MCTS (filter),"pure MCTS, no filter",158,1,-1,1,1,22,7,0,37.0434,35.6544,0
+pure MCTS (filter),"pure MCTS, no filter",159,-1,1,1,0,19,7,0,32.306,31.3009,0
+pure MCTS (filter),"pure MCTS, no filter",160,1,1,1,1,17,7,0,30.991,26.6523,0
+pure MCTS (filter),"pure MCTS, no filter",161,-1,-1,-1,1,23,7,0,39.9541,33.5244,0
+pure MCTS (filter),"pure MCTS, no filter",162,1,-1,1,1,14,7,0,21.7094,24.067,0
+pure MCTS (filter),"pure MCTS, no filter",163,-1,1,-1,1,22,7,0,33.4851,34.6249,0
+pure MCTS (filter),"pure MCTS, no filter",164,1,1,1,1,17,7,0,29.8863,26.3862,0
+pure MCTS (filter),"pure MCTS, no filter",165,-1,-1,-1,1,17,7,0,31.5295,26.9256,0
+pure MCTS (filter),"pure MCTS, no filter",166,1,-1,-1,0,13,7,0,19.849,22.1181,0
+pure MCTS (filter),"pure MCTS, no filter",167,-1,1,-1,1,16,7,0,25.2244,27.1342,0
+pure MCTS (filter),"pure MCTS, no filter",168,1,1,1,1,17,7,0,30.0117,26.6135,0
+pure MCTS (filter),"pure MCTS, no filter",169,-1,-1,-1,1,13,7,0,22.7206,20.3179,0
+pure MCTS (filter),"pure MCTS, no filter",170,1,-1,1,1,14,7,0,21.3031,23.8135,0
+pure MCTS (filter),"pure MCTS, no filter",171,-1,1,1,0,23,7,0,37.6846,35.0781,0
+pure MCTS (filter),"pure MCTS, no filter",172,1,1,1,1,13,7,0,22.7177,20.6432,0
+pure MCTS (filter),"pure MCTS, no filter",173,-1,-1,-1,1,13,7,0,23.3309,20.4928,0
+pure MCTS (filter),"pure MCTS, no filter",174,1,-1,-1,0,13,7,0,20.4832,22.7232,0
+pure MCTS (filter),"pure MCTS, no filter",175,-1,1,1,0,19,7,0,32.1964,31.5356,0
+pure MCTS (filter),"pure MCTS, no filter",176,1,1,1,1,15,7,0,26.1771,23.405,0
+pure MCTS (filter),"pure MCTS, no filter",177,-1,-1,-1,1,13,7,0,22.928,19.8968,0
+pure MCTS (filter),"pure MCTS, no filter",178,1,-1,1,1,22,7,0,36.7393,35.193,0
+pure MCTS (filter),"pure MCTS, no filter",179,-1,1,-1,1,14,7,0,22.0589,23.9132,0
+pure MCTS (filter),"pure MCTS, no filter",180,1,1,1,1,15,7,0,26.7138,23.2003,0
+pure MCTS (filter),"pure MCTS, no filter",181,-1,-1,-1,1,13,7,0,22.7571,20.2363,0
+pure MCTS (filter),"pure MCTS, no filter",182,1,-1,-1,0,19,7,0,31.6869,31.3016,0
+pure MCTS (filter),"pure MCTS, no filter",183,-1,1,-1,1,14,7,0,22.6614,23.749,0
+pure MCTS (filter),"pure MCTS, no filter",184,1,1,1,1,13,7,0,23.3994,20.1553,0
+pure MCTS (filter),"pure MCTS, no filter",185,-1,-1,-1,1,13,7,0,22.0564,20.1351,0
+pure MCTS (filter),"pure MCTS, no filter",186,1,-1,1,1,14,7,0,21.6224,23.8313,0
+pure MCTS (filter),"pure MCTS, no filter",187,-1,1,-1,1,14,7,0,21.2591,23.0256,0
+pure MCTS (filter),"pure MCTS, no filter",188,1,1,1,1,13,7,0,22.2515,19.5755,0
+pure MCTS (filter),"pure MCTS, no filter",189,-1,-1,-1,1,13,7,0,21.9348,19.3761,0
+pure MCTS (filter),"pure MCTS, no filter",190,1,-1,1,1,14,7,0,20.3972,22.3118,0
+pure MCTS (filter),"pure MCTS, no filter",191,-1,1,1,0,13,7,0,19.1462,21.8113,0
+pure MCTS (filter),"pure MCTS, no filter",192,1,1,1,1,13,7,0,21.1285,18.7778,0
+pure MCTS (filter),"pure MCTS, no filter",193,-1,-1,-1,1,13,7,0,20.9968,18.6467,0
+pure MCTS (filter),"pure MCTS, no filter",194,1,-1,1,1,26,7,0,28.606,27.885,0
+pure MCTS (filter),"pure MCTS, no filter",195,-1,1,-1,1,22,7,0,25.6771,26.0567,0
+pure MCTS (filter),"pure MCTS, no filter",196,1,1,1,1,13,7,0,19.4455,16.9688,0
+pure MCTS (filter),"pure MCTS, no filter",197,-1,-1,-1,1,13,7,0,17.4198,15.1887,0
+pure MCTS (filter),"pure MCTS, no filter",198,1,-1,1,1,22,7,0,20.1301,21.5362,0
+pure MCTS (filter),"pure MCTS, no filter",199,-1,1,1,0,13,7,0,13.7915,15.7259,0

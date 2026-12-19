@@ -1,0 +1,29 @@
+{
+  "benchmark": "cexplore",
+  "generated_at": "2026-12-19T16:27:03+00:00",
+  "duration_s": 589.9,
+  "params": {
+    "games_per_matchup": 200,
+    "iterations_per_move": 1000,
+    "seed": 0,
+    "workers": 14,
+    "matchups": [
+      "full, C=0.3, RAVE on vs pure MCTS (C=1.0) @7 swap=False",
+      "full, C=0.5, RAVE on vs pure MCTS (C=1.0) @7 swap=False",
+      "full, C=1.0, RAVE on vs pure MCTS (C=1.0) @7 swap=False",
+      "full, C=1.4, RAVE on vs pure MCTS (C=1.0) @7 swap=False",
+      "full, C=0.3, RAVE off vs pure MCTS (C=1.0) @7 swap=False",
+      "full, C=0.5, RAVE off vs pure MCTS (C=1.0) @7 swap=False",
+      "full, C=1.0, RAVE off vs pure MCTS (C=1.0) @7 swap=False",
+      "full, C=1.4, RAVE off vs pure MCTS (C=1.0) @7 swap=False"
+    ]
+  },
+  "machine": {
+    "python": "3.11.2",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",
+    "cpu_count": 16,
+    "on_ac_power": true
+  },
+  "command": "python.exe benchmarks\\run_all.py --only cexplore --iterations 1000 --games 200 --size 7 --seed 0 --workers 14 --out results\\cexplore_1k"
+}

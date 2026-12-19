@@ -16,9 +16,10 @@ setup.
 - MCTS (UCB1 + RAVE/AMAF), short-term tactics (win, block, bridge defence), Union-Find
   rollouts that check for a win in O(α(n)) per move, and a Dijkstra heuristic.
 - Plays either colour, by mapping the board to a canonical form.
-- 417 tests and 98% coverage. A move-by-move equivalence test against the original
+- 442 tests and 98% coverage. A move-by-move equivalence test against the original
   implementation guards the refactor.
-- Benchmarks with Wilson confidence intervals: ablation, scaling with thinking time, and
+- Benchmarks with Wilson confidence intervals: ablation over four seeds, scaling with
+  thinking time, candidate filtering, the swap rule, an exploration-constant sweep and
   Union-Find throughput. Every number below comes from a run saved in [`results/`](results/).
 - REST API: SQLAlchemy 2.0 + Alembic, SQLite for development and Postgres in Docker or
   production. The search runs off the event loop.
@@ -82,7 +83,7 @@ curl -s -X POST localhost:8000/v1/move -H 'Content-Type: application/json' \
 **Tests and benchmarks**
 
 ```bash
-pytest --cov=hexai --cov=api          # 417 tests
+pytest --cov=hexai --cov=api          # 442 tests
 ruff check . && ruff format --check .
 hexai bench --quick                   # about 30 s smoke run, written to results/quick/
 hexai bench                           # full suite (see results/*_meta.json for exact parameters)
@@ -164,6 +165,13 @@ opponent takes one carrier cell, playing the other keeps the stones connected. T
 bridge patterns are generated from the hex directions, not hand-written. They are used to
 answer intrusions immediately and to add bridge cells to the candidate set.
 
+### Candidate filter
+
+The tree does not expand every empty cell. Candidates are the empty cells next to any
+stone, plus the player's own bridge cells; on an empty board, only the centre. This
+applies to every MCTS variant here, pure MCTS included, and can be switched off with
+`AgentConfig(use_candidate_filtering=False)`. Results section 4 measures its effect.
+
 ### Playing either colour: canonicalisation
 
 The search is written once, for player `+1` (LEFT↔RIGHT). To play as `-1`, the agent
@@ -174,55 +182,89 @@ becomes LEFT↔RIGHT, and negating swaps stone ownership. The answer is mapped b
 themselves. Tests check this property, check that winners swap correctly, and check that
 `select_move(b, −1) == T(select_move(canon(b), +1))`.
 
+### Swap rule (optional)
+
+`HexGame(size, swap_rule=True)` lets the second player, on their first turn, take over
+the opening stone instead of placing one. The stone is mirrored to `(col, row)` so that
+it serves the swapper's direction, and the opener moves again. `HexAgent.decide_swap`
+searches the position as it is and the swapped position, and swaps when the swapped one
+looks better. `play_game(..., swap_rule=True)` and `run_match(..., swap_rule=True)` use
+it. The API and the terminal client do not offer it.
+
 ---
 
 ## Results
 
 All numbers below come from benchmark runs saved in [`results/`](results/). Each run
 records its exact command, parameters and machine in `*_meta.json`, and
-[`results/README.md`](results/README.md) lists the commands. Setup: 7×7 board, matches
-balanced across colour × who moves first, 95% Wilson confidence intervals. Machine: a
-16-thread Windows laptop, Python 3.11. The time-bounded runs (scaling, throughput) were
-measured on battery power; see the caveats in `results/README.md`.
+[`results/README.md`](results/README.md) lists the commands. Setup: 7×7 board unless
+noted, matches balanced across colour × who moves first, 95% Wilson confidence intervals.
+**A result whose interval contains 50% is reported as "no significant difference"**, even
+when the point estimate is not 50%. Machine: a 16-thread Windows laptop, Python 3.11. The
+time-bounded runs (scaling, throughput) were measured on battery power; the
+iteration-bounded runs do not depend on machine speed. See the caveats in
+`results/README.md`.
 
-### 1. Ablation at a fixed budget (1,000 iterations per move, 200 games per matchup)
+### 1. Ablation at a fixed budget (1,000 iterations per move, 4 seeds × 200 games)
 
-![Ablation](results/ablation.png)
+The main ablation was run with four base seeds (0, 1000, 2000, 3000), 200 games per
+matchup and seed. Per-seed tables: [`results/seeds.md`](results/seeds.md).
 
-| Full agent vs. | Win rate | 95% CI | Wins moving 1st | Wins moving 2nd |
-|---|---:|---|---:|---:|
-| itself (mirror) | 50.5% | 43.6–57.4% | 86/100 | 15/100 |
-| no RAVE | **74.0%** | 67.5–79.6% | 95/100 | 53/100 |
-| no tactics | 48.0% | 41.2–54.9% | 83/100 | 13/100 |
-| Dijkstra ordering: `legacy` | 46.5% | 39.7–53.4% | 81/100 | 12/100 |
-| Dijkstra ordering: `off` | 53.0% | 46.1–59.8% | 90/100 | 16/100 |
-| pure MCTS (no RAVE, tactics or ordering) | **66.0%** | 59.2–72.2% | 86/100 | 46/100 |
-| random | 100% | 98.1–100% | 100/100 | 100/100 |
+| Full agent vs. | Seed 0 | Range over 4 seeds | Pooled (800 games) | 95% CI | Verdict |
+|---|---:|---|---:|---|---|
+| itself (mirror) | 50.5% | 49.0–52.5% | 50.4% | 46.9–53.8% | no significant difference (expected) |
+| no RAVE | 74.0% | 69.0–74.0% | **70.5%** | 67.2–73.6% | full agent stronger |
+| no tactics | 48.0% | 47.5–51.0% | 49.2% | 45.8–52.7% | no significant difference |
+| Dijkstra ordering: `legacy` | 46.5% | 46.5–52.5% | 49.1% | 45.7–52.6% | no significant difference |
+| Dijkstra ordering: `off` | 53.0% | 50.5–53.5% | 52.2% | 48.8–55.7% | no significant difference |
+| pure MCTS (no RAVE, tactics or ordering) | 66.0% | 65.5–71.5% | **67.6%** | 64.3–70.8% | full agent stronger |
+| random | 100% | 100% | 100% | 99.5–100% | full agent stronger |
 
-- **Moving first dominates 7×7 Hex.** In the mirror match the first player wins 85.5% of
-  games, and the average game lasts 13.7 moves, close to the minimum of 13. Most of the
-  signal therefore comes from the games where the stronger agent has to win *as the
-  second player*.
-- **RAVE is the component that matters at this budget**: 74% against the same agent
-  without RAVE, and 53/100 wins when moving second against it.
-- **Tactics and Dijkstra ordering have no measurable effect.** Every CI contains 50%. The
-  ordering result is expected: the search stops at the root until *every* root candidate
-  has been expanded once, so the order only changes *when* a child is created, not
-  *whether* it is. The bug fix (`fixed` vs. `legacy`) is correct but does not change
-  playing strength here.
-- The reproducibility claim was checked: the 1,000-iteration ablation was run three times
-  and gave identical results.
+![Ablation, seed 0](results/ablation.png)
 
-### 2. Scaling with thinking time (full agent vs. pure MCTS, 200 games per budget)
+*(Chart: seed 0 only.)*
+
+- **The seeds agree.** Every verdict is the same for each of the four seeds. The
+  standard deviation of the per-seed win rates is 1.3–2.7 percentage points, no larger
+  than the 3.2–3.5 points that sampling noise alone predicts for 200 games.
+- **RAVE is the component that matters at this budget**: about 70% against the same
+  agent without RAVE.
+- **Tactics and Dijkstra ordering: no significant difference.** The ordering result is
+  expected: the search stops at the root until *every* root candidate has been expanded
+  once, so the order only changes *when* a child is created, not *whether* it is. The bug
+  fix (`fixed` vs. `legacy`) is correct but does not change playing strength here.
+- **Moving first dominates 7×7 Hex.** In the seed-0 mirror match the first player wins
+  85.5% of games. The median game in the ablation lasts 13–14 plies, and 13 is the
+  shortest possible win on 7×7 ([`game_length.png`](results/game_length.png),
+  [`analysis.md`](results/analysis.md) §4). Most of the signal therefore comes from the
+  games where the stronger agent has to win *as the second player*.
+- Runs are deterministic: the seed-0 ablation was run three times with identical results.
+
+### 2. Does the agent play equally well as either colour?
+
+The search is written for player `+1`, and player `-1` goes through canonicalisation
+(see above). A bug there would make the agent weaker as `-1`. This is checked with a
+deterministic test, not with win-rate statistics:
+[`tests/test_colour_symmetry.py`](tests/test_colour_symmetry.py) plays a game, then plays
+the mirrored game (colours and opener swapped, same seeds), and checks that every move is
+the transpose of the original move and that the winner is the other colour. It passes for
+the full agent (with and without the candidate filter), a
+no-RAVE variant and pure MCTS, on 5×5 and 7×7. A deliberately broken
+canonicalisation (transposing without negating) makes it fail. Since the agent's play as
+`-1` is the exact mirror of its play as `+1`, any gap between colour-split win rates
+(tabulated in [`analysis.md`](results/analysis.md) §1–2) is sampling noise, not colour
+bias.
+
+### 3. Scaling with thinking time (full agent vs. pure MCTS, 200 games per budget)
 
 ![Scaling](results/scaling.png)
 
-| Time / move | Win rate vs. pure MCTS | 95% CI |
-|---:|---:|---|
-| 0.1 s | **82.0%** | 76.1–86.7% |
-| 0.5 s | 64.0% | 57.1–70.3% |
-| 1.0 s | 52.5% | 45.6–59.3% |
-| 2.0 s | **40.5%** | 33.9–47.4% |
+| Time / move | Win rate vs. pure MCTS | 95% CI | Verdict |
+|---:|---:|---|---|
+| 0.1 s | **82.0%** | 76.1–86.7% | full agent stronger |
+| 0.5 s | 64.0% | 57.1–70.3% | full agent stronger |
+| 1.0 s | 52.5% | 45.6–59.3% | no significant difference |
+| 2.0 s | **40.5%** | 33.9–47.4% | pure MCTS stronger |
 
 The full agent's advantage **shrinks as the budget grows, and at 2 s it is significantly
 worse than plain MCTS**. Follow-up runs to locate the cause:
@@ -231,17 +273,95 @@ worse than plain MCTS**. Follow-up runs to locate the cause:
 |---|---|---|
 | Is the full agent just slower per iteration? | Partly: 5,050 vs. 5,818 iterations/s (0.87×). Too small to explain the drop on its own | [`throughput.md`](results/throughput.md) |
 | Same gap at an equal *iteration* budget (10,000/move)? | Yes: **39.0%** (32.5–45.9%) vs. pure MCTS. So it is algorithmic, not speed | [`ablation_10k`](results/ablation_10k/ablation.md) |
-| Is it RAVE? (full vs. no RAVE at 10,000) | 51.5% (44.6–58.3%): RAVE's 1,000-iteration advantage disappears, but it does not hurt | same |
-| Is it the tactics? (full vs. no tactics at 10,000) | 49.0% (42.2–55.9%): no effect either | [`ablation_10k_tactics`](results/ablation_10k_tactics/ablation.md) |
+| Is it RAVE? (full vs. no RAVE at 10,000) | 51.5% (44.6–58.3%): no significant difference. RAVE's 1,000-iteration advantage disappears | same |
+| Is it the tactics? (full vs. no tactics at 10,000) | 49.0% (42.2–55.9%): no significant difference | [`ablation_10k_tactics`](results/ablation_10k_tactics/ablation.md) |
+| Is it the candidate filter? | No. Removing it makes the full agent much weaker (section 4) | [`filter_10k`](results/filter_10k/filter.md) |
 
-So **RAVE helps a lot when simulations are scarce (the classic RAVE result) and becomes
-neutral with many simulations.** Yet no single component, removed on its own, explains why
-pure MCTS wins at high budgets. With first-move win rates of 89–98.5% at 10,000 iterations,
-results come down to a handful of second-player wins, and pairwise results need not be
-transitive. A round-robin across variants at high budgets, and tuning `K` and `C`, are the
-next experiments. **This is an open question, not a solved one.**
+So **RAVE helps a lot when simulations are scarce (the classic RAVE result) and makes no
+significant difference with many simulations.** Yet no single component, removed on its
+own, explains why pure MCTS wins at high budgets. With first-move win rates of 89–98.5% at
+10,000 iterations, results come down to a handful of second-player wins, and pairwise
+results need not be transitive. **This is an open question, not a solved one.**
 
-### 3. Incremental vs. rebuilt Union-Find (iterations per second, 2 s searches, 5 positions per size)
+### 4. Candidate filter at a high budget (10,000 iterations per move, 200 games)
+
+Every MCTS variant in this project, pure MCTS included, expands only *candidate* cells:
+empty cells next to any stone, plus the player's own bridge cells (on an empty board,
+only the centre). `use_candidate_filtering=False` lets the tree expand every empty cell.
+The hypothesis was that this hard pruning explains the loss to pure MCTS at high budgets.
+
+| Matchup | A win rate | 95% CI | A wins moving 1st | A wins moving 2nd |
+|---|---:|---|---:|---:|
+| full agent **without** filter vs. pure MCTS | **17.5%** | 12.9–23.4% | 31/100 | 4/100 |
+| pure MCTS **with** filter vs. pure MCTS without | **80.5%** | 74.5–85.4% | 96/100 | 65/100 |
+| *reference:* full agent (with filter) vs. pure MCTS | 39.0% | 32.5–45.9% | | |
+
+**The hypothesis is not supported.** Without the filter the full agent does worse
+against pure MCTS (17.5% vs. 39.0%, non-overlapping intervals), and the filter is worth
+80.5% to pure MCTS itself. At 10,000 iterations on 7×7 the filter clearly helps, so the
+data does not show a trade-off between small and large budgets. Larger boards or budgets
+were not tested.
+
+### 5. Swap rule (1,000 iterations per move, 200 games per matchup)
+
+`HexGame(swap_rule=True)` and `play_game(..., swap_rule=True)` enable the swap rule:
+after the first move, the second player may take over the opening stone, which is
+mirrored to `(col, row)` so that it serves the swapper's own direction; the opener then
+moves again. The agent decides by searching both options (`decide_swap`).
+
+| Board | Full agent vs. | No swap | 95% CI | With swap | 95% CI | Swaps taken |
+|---|---|---:|---|---:|---|---:|
+| 7×7 | itself (mirror) | 49.0% | 42.2–55.9% | 50.0% | 43.1–56.9% | 172/200 |
+| 7×7 | no RAVE | 73.0% | 66.5–78.7% | 71.5% | 64.9–77.3% | 179/200 |
+| 7×7 | pure MCTS | 71.5% | 64.9–77.3% | 65.5% | 58.7–71.7% | 173/200 |
+| 9×9 | itself (mirror) | 45.0% | 38.3–51.9% | 52.5% | 45.6–59.3% | 122/200 |
+| 9×9 | no RAVE | 84.5% | 78.8–88.9% | 84.5% | 78.8–88.9% | 120/200 |
+| 9×9 | pure MCTS | 82.5% | 76.6–87.1% | 82.0% | 76.1–86.7% | 121/200 |
+
+Mirror matches are "no significant difference" by construction. Opening advantage in the
+mirror match ([`analysis.md`](results/analysis.md) §3; *effective first* = whoever ends up
+owning the first stone, i.e. the swapper if a swap happened):
+
+| Board | Opener wins, no swap | Opener wins, swap on | Effective first wins, swap on |
+|---|---|---|---|
+| 7×7 | 89.0% (83.9–92.6%) | 26.0% (20.4–32.5%) | 80.0% (73.9–85.0%) |
+| 9×9 | 65.0% (58.2–71.3%) | 44.5% (37.8–51.4%) | 64.5% (57.7–70.8%) |
+
+- **Swap does not significantly change the full agent's results** against any opponent:
+  the no-swap and swap intervals overlap in every row, on both boards.
+- **Swap moves the first-stone advantage to the swapper; it does not remove it.** In the
+  mirror match the agent swaps 86% of the time on 7×7 and 61% on 9×9, and whoever owns the first stone
+  still wins 80.0% (7×7) and 64.5% (9×9) of mirror games. One reason: the opener always
+  plays the centre on an empty board (the filter allows nothing else), so it never offers
+  a weaker opening that would not be worth swapping. A swap-aware opening is not
+  implemented.
+- With swap on, games are slightly longer (7×7 median 14–15 plies instead of 13–14; 9×9
+  19–21 instead of 19).
+
+### 6. Exploration constant C, with and without RAVE
+
+Full agent at each C, with RAVE on or off, against pure MCTS at the default C = 1.0.
+
+| C | RAVE on, 1,000 it. (200 games) | RAVE off, 1,000 it. (200 games) | RAVE on, 10,000 it. (100 games) | RAVE off, 10,000 it. (100 games) |
+|---:|---|---|---|---|
+| 0.3 | 71.0% (64.4–76.8%) | 48.0% (41.2–54.9%) n.s. | 51.0% (41.3–60.6%) n.s. | 43.0% (33.7–52.8%) n.s. |
+| 0.5 | 69.5% (62.8–75.5%) | 48.0% (41.2–54.9%) n.s. | 51.0% (41.3–60.6%) n.s. | 44.0% (34.7–53.8%) n.s. |
+| 1.0 | 71.5% (64.9–77.3%) | 46.5% (39.7–53.4%) n.s. | 43.0% (33.7–52.8%) n.s. | 31.0% (22.8–40.6%) |
+| 1.4 | 62.0% (55.1–68.4%) | 38.5% (32.0–45.4%) | 39.0% (30.0–48.8%) | 35.0% (26.4–44.7%) |
+
+*n.s. = no significant difference from 50%.*
+
+- **Within each column the intervals overlap, so neither run identifies a best C.** The
+  10,000-iteration run, with 100 games per cell, is exploratory: its point estimates are
+  higher for C ≤ 0.5, but the intervals overlap and no value is picked from it.
+- What holds at 1,000 iterations: with RAVE, every C tested beats pure MCTS; without
+  RAVE, no C does, and C = 1.4 is significantly worse.
+- The C = 1.0, RAVE-on cell at 10,000 iterations (43.0%, 100 games) is the same matchup
+  as the 39.0% in section 3 with different games, and the two intervals overlap.
+
+![C sweep at 1,000 iterations](results/cexplore_1k/cexplore.png)
+
+### 7. Incremental vs. rebuilt Union-Find (iterations per second, 2 s searches, 5 positions per size)
 
 ![Union-Find throughput](results/perf.png)
 
@@ -255,6 +375,18 @@ next experiments. **This is an open question, not a solved one.**
 The slow variant runs the same search and picks exactly the same moves (a test checks
 this), but recomputes connectivity from scratch at every state. The gap grows with board
 size, as expected: O(α(n)) per move against O(n²) per state.
+
+### Open questions and future work
+
+- **Why pure MCTS wins at high budgets** (section 3). RAVE, tactics and the candidate
+  filter, each removed alone, do not explain it. Next: a round-robin across variants at
+  10,000 iterations, and tuning RAVE's `K`.
+- **Progressive widening** (not implemented): admit candidate moves gradually, ordered by
+  the Dijkstra score, instead of the current hard filter. The filter helps at every
+  budget tested here, so this is aimed at larger boards, where a fixed neighbourhood
+  could exclude good moves.
+- **A swap-aware opening**, so that the opener does not always hand over the centre.
+- More games for the 10,000-iteration C sweep, and boards larger than 9×9.
 
 ---
 
@@ -308,12 +440,12 @@ src/hexai/
   mcts.py         Node and MCTS (UCB1 + RAVE), overridable expand/simulate
   agent.py        HexAgent, AgentConfig, MoveResult
   baselines.py    RandomAgent, PureMCTSAgent
-  game.py         HexGame engine, play_game
+  game.py         HexGame engine (optional swap rule), play_game
   arena.py        balanced, parallel matches with Wilson confidence intervals
   cli.py          `hexai play` / `hexai bench`
 api/              FastAPI app, Pydantic schemas, SQLAlchemy models, game service, web board
 migrations/       Alembic
-benchmarks/       run_all.py (suite) and uf_rebuild.py (slow variant, benchmark-only)
+benchmarks/       run_all.py (suite), analyze.py (per-game analysis), uf_rebuild.py (slow variant)
 results/          CSV / Markdown / PNG and *_meta.json for every benchmark run
 tests/            pytest suite (unit, property-style, equivalence, API)
 docs/             DEPLOY.md, DEV_LOG.md
@@ -321,7 +453,7 @@ docs/             DEPLOY.md, DEV_LOG.md
 
 - **Seeded and budgeted.** Each agent owns a `random.Random(seed)`, and
   `max_iterations` replaces wall-clock time when set. With both set, games are exactly
-  reproducible. The ablation was run twice and produced identical numbers.
+  reproducible. The ablation was run three times and produced identical numbers.
 - **Plain lists in the hot path.** Indexing a numpy array cell by cell is far slower than
   indexing `list[list[int]]`, so numpy arrays are accepted at the boundary and converted
   once.

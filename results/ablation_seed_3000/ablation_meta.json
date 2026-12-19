@@ -1,0 +1,21 @@
+{
+  "benchmark": "ablation",
+  "generated_at": "2026-12-19T15:53:37+00:00",
+  "duration_s": 440.2,
+  "params": {
+    "size": 7,
+    "games_per_matchup": 200,
+    "iterations_per_move": 1000,
+    "seed": 3000,
+    "workers": 14,
+    "opponents": "all"
+  },
+  "machine": {
+    "python": "3.11.2",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",
+    "cpu_count": 16,
+    "on_ac_power": true
+  },
+  "command": "python.exe benchmarks\\run_all.py --only ablation --games 200 --iterations 1000 --size 7 --seed 3000 --workers 14 --out results\\ablation_seed_3000"
+}

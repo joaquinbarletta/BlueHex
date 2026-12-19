@@ -1,0 +1,33 @@
+{
+  "benchmark": "swap",
+  "generated_at": "2026-12-19T16:17:13+00:00",
+  "duration_s": 1414.3,
+  "params": {
+    "games_per_matchup": 200,
+    "iterations_per_move": 1000,
+    "seed": 0,
+    "workers": 14,
+    "matchups": [
+      "full vs full (mirror) @7 swap=False",
+      "full vs no RAVE @7 swap=False",
+      "full vs pure MCTS @7 swap=False",
+      "full vs full (mirror) @7 swap=True",
+      "full vs no RAVE @7 swap=True",
+      "full vs pure MCTS @7 swap=True",
+      "full vs full (mirror) @9 swap=False",
+      "full vs no RAVE @9 swap=False",
+      "full vs pure MCTS @9 swap=False",
+      "full vs full (mirror) @9 swap=True",
+      "full vs no RAVE @9 swap=True",
+      "full vs pure MCTS @9 swap=True"
+    ]
+  },
+  "machine": {
+    "python": "3.11.2",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",
+    "cpu_count": 16,
+    "on_ac_power": true
+  },
+  "command": "python.exe benchmarks\\run_all.py --only swap --swap-sizes 7 9 --iterations 1000 --games 200 --seed 0 --workers 14 --out results\\swap"
+}
