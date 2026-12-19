@@ -107,3 +107,19 @@ Ver "Estado final y pendientes" al final.
   5. Opcional: investigar por qué MCTS puro gana con presupuestos altos (round-robin entre variantes, tuning de `K` y `C`).
   6. `LICENSE` tiene titular genérico ("The HexAI authors"): poné tu nombre si querés.
   7. Aviso de deprecación de Starlette (`httpx` → `httpx2` en `TestClient`): solo un warning en tests.
+
+## Ronda 2 — experimentos pedidos antes de cerrar resultados (en curso)
+
+Hecho (código, commit `b050f0c`):
+- `AgentConfig.use_candidate_filtering` (`MCTS.candidates`: filtro o todas las celdas vacías). Con el filtro activado el comportamiento es idéntico (equivalencia con el original sigue pasando).
+- `MoveResult.value`: win rate estimado del hijo elegido (solo jugadas MCTS).
+- Regla de swap en `HexGame` (`swap_rule`, `can_swap`, `swap`): la piedra de apertura en (r, c) pasa a ser del que hace swap en (c, r) — la imagen espejo bajo `-board.T` —, los colores quedan con sus jugadores y vuelve a mover quien abrió. `HexAgent.decide_swap` compara dos búsquedas (jugar normal vs. swap); `RandomAgent` decide al azar; agentes sin `decide_swap` nunca hacen swap.
+- `run_all.py`: suites opt-in `filter`, `swap`, `cexplore`; columnas `size`, `swapped`, `swap_rule` en los CSV por partida.
+- `benchmarks/analyze.py`: winrates por color × quién abre, chequeo de simetría de color, primer jugador *efectivo* con swap, distribución de largo de partida (`game_length.png`), dispersión entre semillas (`seeds.md`).
+- Test determinista de simetría de color (`tests/test_colour_symmetry.py`): una partida y su espejo (colores y apertura invertidos, mismas semillas) son idénticas jugada por jugada (transpuestas). Prueba de mutación: si se rompe la canonicalización (trasponer sin negar), el test falla. → un sesgo de color por canonicalización es imposible por construcción.
+
+Observado con los datos existentes (antes de las corridas nuevas):
+- Mediana de largo de partida en 7×7 = 13 jugadas, el mínimo posible; ~94% de las partidas espejo terminan en ≤ 15. El defensor casi nunca desvía al atacante. Hipótesis consistente con la del autor: el filtro de candidatos impide bloquear a distancia.
+- Espejo, 7×7: +1 gana 80/100 abriendo vs. −1 91/100 (p = 0,027); sobre todos los emparejamientos 83,0% vs. 83,1% (p = 0,96). El test determinista descarta un bug de canonicalización; se espera que sea ruido (las semillas suman 600 partidas espejo más).
+
+Corridas en cola (esperan alimentación de red; la notebook estaba a batería, 11%): filtro@10k, ablación con semillas 1000/2000/3000, swap 7×7 y 9×9, barrido de C a 1k (200 partidas) y 10k (100 partidas). Semillas 1000/2000/3000 (no 1/2/3) para que ninguna partida comparta semillas de agente con la corrida de semilla 0.
