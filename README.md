@@ -16,7 +16,7 @@ setup.
 - MCTS (UCB1 + RAVE/AMAF), short-term tactics (win, block, bridge defence), Union-Find
   rollouts that check for a win in O(α(n)) per move, and a Dijkstra heuristic.
 - Plays either colour, by mapping the board to a canonical form.
-- 442 tests and 98% coverage. A move-by-move equivalence test against the original
+- 449 tests and 98% coverage. A move-by-move equivalence test against the original
   implementation guards the refactor.
 - Benchmarks with Wilson confidence intervals: ablation over four seeds, scaling with
   thinking time, candidate filtering, the swap rule, an exploration-constant sweep and
@@ -83,7 +83,7 @@ curl -s -X POST localhost:8000/v1/move -H 'Content-Type: application/json' \
 **Tests and benchmarks**
 
 ```bash
-pytest --cov=hexai --cov=api          # 442 tests
+pytest --cov=hexai --cov=api          # 449 tests
 ruff check . && ruff format --check .
 hexai bench --quick                   # about 30 s smoke run, written to results/quick/
 hexai bench                           # full suite (see results/*_meta.json for exact parameters)
@@ -276,6 +276,7 @@ worse than plain MCTS**. Follow-up runs to locate the cause:
 | Is it RAVE? (full vs. no RAVE at 10,000) | 51.5% (44.6–58.3%): no significant difference. RAVE's 1,000-iteration advantage disappears | same |
 | Is it the tactics? (full vs. no tactics at 10,000) | 49.0% (42.2–55.9%): no significant difference | [`ablation_10k_tactics`](results/ablation_10k_tactics/ablation.md) |
 | Is it the candidate filter? | No. Removing it makes the full agent much weaker (section 4) | [`filter_10k`](results/filter_10k/filter.md) |
+| Is `PureMCTSAgent` a different MCTS? | No. It is `HexAgent` with RAVE, tactics and ordering off: a test checks identical moves and statistics, and the two score 47.5% (40.7–54.4%) against each other at 10,000 iterations, no significant difference | [`core_10k`](results/core_10k/core.md), [`test_pure_core_equivalence.py`](tests/test_pure_core_equivalence.py) |
 
 So **RAVE helps a lot when simulations are scarce (the classic RAVE result) and makes no
 significant difference with many simulations.** Yet no single component, removed on its
@@ -376,16 +377,33 @@ The slow variant runs the same search and picks exactly the same moves (a test c
 this), but recomputes connectivity from scratch at every state. The gap grows with board
 size, as expected: O(α(n)) per move against O(n²) per state.
 
+### Limitations
+
+- **The candidate filter forces the opening into the centre, which defeats the swap
+  rule.** On an empty board the filter admits only the centre cell, so the agent cannot
+  choose any other first move. The swap rule exists to stop exactly that: an opener who
+  knows the second player may take over the first stone should play a move that is
+  roughly balanced, neither too strong (it gets swapped) nor too weak (it is kept and
+  loses). An agent that can only open in the centre always offers the strongest opening,
+  so the second player swaps almost every time (86% of mirror games on 7×7, 61% on
+  9×9) and the first-stone advantage simply changes hands (section 5). A swap-aware
+  agent would need to consider other first moves when the swap rule is on.
+- Results are for 7×7 (and 9×9 for the swap rule) and at most 10,000 iterations per
+  move.
+
 ### Open questions and future work
 
-- **Why pure MCTS wins at high budgets** (section 3). RAVE, tactics and the candidate
-  filter, each removed alone, do not explain it. Next: a round-robin across variants at
-  10,000 iterations, and tuning RAVE's `K`.
+- **Why pure MCTS wins at high budgets** (section 3). The two agents share the same
+  MCTS core, so the gap comes from RAVE, tactics and ordering *together*: removing RAVE
+  or tactics alone makes no significant difference, and ordering alone was not tested at
+  10,000 iterations. Next: that missing ablation, pairs of components, a round-robin, and
+  tuning RAVE's `K`.
 - **Progressive widening** (not implemented): admit candidate moves gradually, ordered by
   the Dijkstra score, instead of the current hard filter. The filter helps at every
   budget tested here, so this is aimed at larger boards, where a fixed neighbourhood
   could exclude good moves.
-- **A swap-aware opening**, so that the opener does not always hand over the centre.
+- **A swap-aware opening**, so that the opener does not always hand over the centre (see
+  Limitations).
 - More games for the 10,000-iteration C sweep, and boards larger than 9×9.
 
 ---

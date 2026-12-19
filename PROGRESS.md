@@ -132,4 +132,13 @@ Resultados y estado de cada hipótesis (detalle en README §Results y `results/`
 - **Swap (7×7 y 9×9, 1k it):** no cambia significativamente ningún winrate del agente (intervalos superpuestos en todas las filas). El agente hace swap 86% (7×7) y 61% (9×9) en espejo; quien termina con la primera piedra gana 80,0% (7×7) y 64,5% (9×9): el swap traslada la ventaja, no la elimina (la apertura es siempre el centro por el filtro).
 - **Barrido de C:** a 1k, con RAVE todos los C le ganan al puro (62,0–71,5%) y sin RAVE ninguno (C=1,4 significativamente peor); intervalos superpuestos dentro de cada columna. A 10k (exploratorio, 100 partidas) también superpuestos: no se elige "mejor C".
 - **Bugs:** ninguno nuevo en esta ronda (nada para DEV_LOG). Anomalía no-bug: el primer emparejamiento de `filter_10k` tardó ~7× más (mismo agente, misma cantidad de iteraciones, 37.600 s vs 4.800 s): estado de la máquina; resultados por iteraciones, no afectados. Documentado en `results/README.md`.
-- Tests: 442, cobertura 98%. **Sin push** hasta revisión.
+- Tests: 442, cobertura 98% (tras la ronda 3: 449). **Sin push** hasta revisión.
+
+## Ronda 3 — ¿núcleo de HexAgent y PureMCTSAgent equivalente?
+
+- `PureMCTSAgent` es una subclase de `HexAgent` que solo fuerza `use_rave=False`, `use_tactics=False`, `dijkstra_ordering="off"`; ambos usan la misma clase `MCTS` (selección, expansión, rollout, backprop, nodos terminales, elección final y candidatos internos son el mismo código).
+- Test determinista `tests/test_pure_core_equivalence.py` (7 casos): misma jugada, iteraciones, visitas y valor en 12 posiciones aleatorias × {5×5, 7×7} × {con, sin filtro}, y partidas completas idénticas. Pasa.
+- Enfrentamiento a 10k, 200 partidas (`results/core_10k`, a batería, determinista por iteraciones): 47,5% [40,7–54,4], sin diferencia significativa.
+- Conclusión: no hay bug en el núcleo heredado; nada para DEV_LOG. El 80,5% era puro con filtro vs. puro **sin** filtro, no contra el puro de referencia. La brecha de 39% a 10k viene de RAVE + tácticas + ordenamiento combinados; el ordenamiento solo no se midió a 10k.
+- README: limitación "el filtro fuerza la apertura en el centro y eso anula la regla de swap".
+- Tests: 449 passed, cobertura 98%, ruff limpio.

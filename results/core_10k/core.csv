@@ -1,0 +1,2 @@
+size,swap_rule,a,b,games,a_wins,winrate,ci_low,ci_high,a_wins_moving_first,games_a_first,mean_moves,a_time,b_time,swaps
+7,0,"HexAgent, RAVE/tactics/ordering off",pure MCTS,200,95,0.475,0.40691622594241644,0.5440260403910316,73,100,14.725,31426.5672053991,31388.563674200414,0

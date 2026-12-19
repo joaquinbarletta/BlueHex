@@ -40,7 +40,7 @@ from hexai.arena import AgentSpec, MatchResult, run_match
 from hexai.board import empty_board
 from hexai.union_find import winner
 
-OPT_IN = ("filter", "swap", "cexplore")
+OPT_IN = ("filter", "swap", "cexplore", "core")
 TEXT = "#191919"
 TEXT_2 = "#666666"
 GRID = "#e5e5e5"
@@ -584,6 +584,21 @@ def filter_suite(args: argparse.Namespace, out: Path) -> None:
               args, out)  # fmt: skip
 
 
+def core_suite(args: argparse.Namespace, out: Path) -> None:
+    """HexAgent with RAVE, tactics and ordering off vs. PureMCTSAgent (expected: ~50%)."""
+    b = _budget(args)
+    stripped = {**b, "use_rave": False, "use_tactics": False, "dijkstra_ordering": "off"}
+    jobs = [
+        {
+            "a": AgentSpec("HexAgent, RAVE/tactics/ordering off", "hexai", stripped),
+            "b": AgentSpec("pure MCTS", "pure-mcts", b),
+            "size": args.size,
+            "swap": False,
+        }
+    ]
+    _matchups("core", f"Core equivalence ({args.iterations} iterations/move)", jobs, args, out)
+
+
 def swap_suite(args: argparse.Namespace, out: Path) -> None:
     """Key matchups with and without the swap rule, on several board sizes."""
     b = _budget(args)
@@ -707,6 +722,7 @@ def main(argv: list[str] | None = None) -> None:
         ("filter", filter_suite),
         ("swap", swap_suite),
         ("cexplore", cexplore_suite),
+        ("core", core_suite),
     )
     for name, fn in suites:
         if (args.only and name not in args.only) or (not args.only and name in OPT_IN):

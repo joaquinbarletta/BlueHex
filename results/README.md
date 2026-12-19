@@ -17,6 +17,7 @@ writes a CSV (summary), a Markdown table, a PNG (where useful), a per-game CSV
 | `swap/` | full vs. mirror / no RAVE / pure MCTS, swap off and on, 7×7 and 9×9 | 1,000 iterations/move | `... --only swap --swap-sizes 7 9 --iterations 1000 --games 200 --out results/swap` |
 | `cexplore_1k/` | full at C ∈ {0.3, 0.5, 1.0, 1.4}, RAVE on/off, vs. pure MCTS (C = 1.0), 200 games | 1,000 iterations/move | `... --only cexplore --iterations 1000 --games 200 --out results/cexplore_1k` |
 | `cexplore_10k/` | same sweep, **exploratory** (100 games per cell) | 10,000 iterations/move | `... --only cexplore --iterations 10000 --games 100 --out results/cexplore_10k` |
+| `core_10k/` | HexAgent with RAVE, tactics and ordering off vs. `PureMCTSAgent` (should be ~50%) | 10,000 iterations/move | `... --only core --iterations 10000 --games 200 --out results/core_10k` |
 | `analysis.md`, `game_length.png` | per-game analysis of every `*_games.csv`: win rates by colour × who opens, colour symmetry, opener vs. effective first with swap, game length | – | `python benchmarks/analyze.py` |
 | `seeds.md` | per-seed win rates, SD, binomial SD and pooled CI for the main ablation | – | `python benchmarks/analyze.py` |
 
@@ -40,7 +41,7 @@ Machine: Windows 11 laptop, 16 logical CPUs, Python 3.11.2.
   profiling showed similar per-search times for all variants. So this was machine state
   (the laptop had just been plugged in at a low battery level), not the algorithm, and
   the results are unaffected.
-- `ablation_10k_tactics` ran on battery power; like all iteration-bounded runs, its
+- `ablation_10k_tactics` and `core_10k` ran on battery power; like all iteration-bounded runs, their
   results do not depend on that.
 - In the main README, a result whose CI contains 50% is reported as "no significant
   difference".
