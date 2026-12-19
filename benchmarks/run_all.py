@@ -10,6 +10,11 @@ Benchmarks:
     scaling   full agent vs. PureMCTSAgent at several per-move time budgets.
     perf      iterations/second with incremental vs. rebuilt Union-Find.
     throughput  iterations/second of the full agent vs. pure MCTS (explains scaling).
+
+Opt-in (only with --only):
+    filter    candidate filtering on/off (full w/o filter vs. pure; pure vs. pure w/o filter).
+    swap      key matchups with/without the swap rule on --swap-sizes.
+    cexplore  sweep of the exploration constant (--c-values) with RAVE on/off vs. pure MCTS.
 """
 
 from __future__ import annotations
@@ -35,6 +40,7 @@ from hexai.arena import AgentSpec, MatchResult, run_match
 from hexai.board import empty_board
 from hexai.union_find import winner
 
+OPT_IN = ("filter", "swap", "cexplore")
 TEXT = "#191919"
 TEXT_2 = "#666666"
 GRID = "#e5e5e5"
@@ -138,6 +144,8 @@ def _game_rows(result: MatchResult) -> list[dict]:
             "winner": r.winner,
             "a_won": int(r.a_won),
             "moves": len(r.moves),
+            "size": r.size,
+            "swapped": int(r.swapped),
             "a_time_s": round(r.a_time, 4),
             "b_time_s": round(r.b_time, 4),
         }
@@ -500,11 +508,158 @@ def throughput(args: argparse.Namespace, out: Path) -> None:
     )
 
 
+# --------------------------------------------------------------------------- generic matchups
+def _matchups(
+    name: str, title: str, jobs: list[dict], args: argparse.Namespace, out: Path
+) -> list[tuple[dict, MatchResult]]:
+    """Run ``jobs`` (dicts with a, b, size, swap) and write ``<name>.{csv,md}`` etc."""
+    t0 = time.perf_counter()
+    done, games = [], []
+    for i, job in enumerate(jobs):
+        t = time.perf_counter()
+        res = run_match(
+            job["a"], job["b"], args.games, job["size"],
+            args.seed + 300_000 + 10_000 * i, args.workers, swap_rule=job["swap"],
+        )  # fmt: skip
+        swaps = sum(r.swapped for r in res.records)
+        print(
+            f"  {job['size']}x{job['size']} swap={int(job['swap'])} {res.a} vs {res.b:<24} "
+            f"{_pct(res.winrate):>6} [{_pct(res.ci_low)}, {_pct(res.ci_high)}] "
+            f"swaps={swaps} ({time.perf_counter() - t:.0f}s)",
+            flush=True,
+        )
+        done.append((job, res))
+        games += [{**row, "swap_rule": int(job["swap"])} for row in _game_rows(res)]
+    params = {
+        "games_per_matchup": args.games,
+        "iterations_per_move": args.iterations,
+        "seed": args.seed,
+        "workers": args.workers,
+        "matchups": [f"{j['a'].label} vs {j['b'].label} @{j['size']} swap={j['swap']}"
+                     for j in jobs],
+    }  # fmt: skip
+    meta = _write_meta(out, name, params, time.perf_counter() - t0)
+    _write_csv(
+        out / f"{name}.csv",
+        [{"size": j["size"], "swap_rule": int(j["swap"]), **r.summary(),
+          "swaps": sum(x.swapped for x in r.records)} for j, r in done],
+    )  # fmt: skip
+    _write_csv(out / f"{name}_games.csv", games)
+    lines = [
+        "| Board | Swap | Agent A | Agent B | Games | A win rate | 95% CI (Wilson) "
+        "| A wins moving 1st | A wins moving 2nd | First-mover win rate | Swaps | Mean moves |",
+        "|---|---|---|---|---:|---:|---|---:|---:|---:|---:|---:|",
+    ]
+    for job, r in done:
+        lines.append(
+            f"| {job['size']}×{job['size']} | {'yes' if job['swap'] else 'no'} | {r.a} | {r.b} "
+            f"| {r.games} | {_pct(r.winrate)} | {_pct(r.ci_low)} – {_pct(r.ci_high)} "
+            f"| {_split(r)} | {_pct(_first_mover_rate(r))} "
+            f"| {sum(x.swapped for x in r.records)} | {r.mean_moves:.1f} |"
+        )
+    (out / f"{name}.md").write_text(
+        f"### {title}\n\n" + _md_params(meta) + "\n" + "\n".join(lines) + "\n",
+        encoding="utf-8",
+    )
+    return done
+
+
+def _budget(args: argparse.Namespace) -> dict:
+    return {"max_iterations": args.iterations, "time_budget": None}
+
+
+def filter_suite(args: argparse.Namespace, out: Path) -> None:
+    """Does the candidate filter explain the loss against pure MCTS at high budgets?"""
+    b = _budget(args)
+    nofilter = {"use_candidate_filtering": False}
+    jobs = [
+        {"a": AgentSpec("full, no filter", "hexai", {**b, **nofilter}),
+         "b": AgentSpec("pure MCTS", "pure-mcts", b)},
+        {"a": AgentSpec("pure MCTS (filter)", "pure-mcts", b),
+         "b": AgentSpec("pure MCTS, no filter", "pure-mcts", {**b, **nofilter})},
+    ]  # fmt: skip
+    for job in jobs:
+        job.update(size=args.size, swap=False)
+    _matchups("filter", f"Candidate filtering ({args.iterations} iterations/move)", jobs,
+              args, out)  # fmt: skip
+
+
+def swap_suite(args: argparse.Namespace, out: Path) -> None:
+    """Key matchups with and without the swap rule, on several board sizes."""
+    b = _budget(args)
+    full = AgentSpec("full", "hexai", b)
+    opponents = [
+        AgentSpec("full (mirror)", "hexai", b),
+        AgentSpec("no RAVE", "hexai", {**b, "use_rave": False}),
+        AgentSpec("pure MCTS", "pure-mcts", b),
+    ]
+    jobs = [
+        {"a": full, "b": opp, "size": size, "swap": swap}
+        for size in args.swap_sizes
+        for swap in (False, True)
+        for opp in opponents
+    ]
+    _matchups("swap", f"Swap rule ({args.iterations} iterations/move)", jobs, args, out)
+
+
+def cexplore_suite(args: argparse.Namespace, out: Path) -> None:
+    """Sweep the UCB1 exploration constant with and without RAVE, against pure MCTS (C=1)."""
+    b = _budget(args)
+    ref = AgentSpec("pure MCTS (C=1.0)", "pure-mcts", b)
+    jobs = [
+        {"a": AgentSpec(f"full, C={c}, RAVE {'on' if rave else 'off'}", "hexai",
+                        {**b, "c_explore": c, "use_rave": rave}),
+         "b": ref, "size": args.size, "swap": False, "c": c, "rave": rave}
+        for rave in (True, False)
+        for c in args.c_values
+    ]  # fmt: skip
+    done = _matchups(
+        "cexplore", f"Exploration constant sweep ({args.iterations} iterations/move)",
+        jobs, args, out,
+    )  # fmt: skip
+
+    plt = _plt()
+    fig, ax = plt.subplots(figsize=(7, 3.8), dpi=150)
+    for rave, color, label in ((True, BLUE, "RAVE on"), (False, ORANGE, "RAVE off")):
+        pts = [(j["c"], r) for j, r in done if j["rave"] is rave]
+        xs = [c for c, _ in pts]
+        ax.fill_between(xs, [100 * r.ci_low for _, r in pts], [100 * r.ci_high for _, r in pts],
+                        color=color, alpha=0.12, lw=0)  # fmt: skip
+        ax.plot(xs, [100 * r.winrate for _, r in pts], color=color, lw=2, marker="o", ms=8,
+                mec="white", mew=2, label=label)  # fmt: skip
+        last_c, last_r = pts[-1]
+        ax.annotate(label, (last_c, 100 * last_r.winrate), xytext=(8, 0),
+                    textcoords="offset points", va="center", fontsize=8, color=TEXT)  # fmt: skip
+    ax.axhline(50, color=TEXT_2, lw=1, ls="--")
+    ax.set_xticks(args.c_values)
+    ax.set_xlim(min(args.c_values) - 0.1, max(args.c_values) + 0.35)
+    ax.set_ylim(0, 105)
+    ax.set_xlabel("Exploration constant C · bands: 95% Wilson CI")
+    ax.set_ylabel("Win rate vs. pure MCTS, C=1 (%)")
+    ax.set_title(
+        f"C sweep ({args.size}×{args.size}, {args.iterations} it/move, {args.games} games each)",
+        fontsize=10, loc="left",
+    )  # fmt: skip
+    ax.legend(frameon=False, fontsize=8, loc="lower left", labelcolor=TEXT)
+    ax.grid(axis="y", color=GRID, lw=0.8)
+    _style(ax)
+    fig.tight_layout()
+    fig.savefig(out / "cexplore.png")
+    plt.close(fig)
+
+
 # --------------------------------------------------------------------------- CLI
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     p.add_argument("--quick", action="store_true", help="tiny run (a few minutes)")
-    p.add_argument("--only", nargs="+", choices=["ablation", "scaling", "perf", "throughput"])
+    p.add_argument(
+        "--only",
+        nargs="+",
+        choices=["ablation", "scaling", "perf", "throughput", *OPT_IN],
+        help="suites to run (default: the four standard ones; filter/swap/cexplore are opt-in)",
+    )
+    p.add_argument("--swap-sizes", type=int, nargs="+", default=[7, 9])
+    p.add_argument("--c-values", type=float, nargs="+", default=[0.3, 0.5, 1.0, 1.4])
     p.add_argument("--out", type=Path, help="output dir (default results/ or results/quick/)")
     p.add_argument("--size", type=int, default=7)
     p.add_argument("--games", type=int, default=100, help="games per ablation matchup")
@@ -549,9 +704,12 @@ def main(argv: list[str] | None = None) -> None:
         ("scaling", scaling),
         ("perf", perf),
         ("throughput", throughput),
+        ("filter", filter_suite),
+        ("swap", swap_suite),
+        ("cexplore", cexplore_suite),
     )
     for name, fn in suites:
-        if args.only and name not in args.only:
+        if (args.only and name not in args.only) or (not args.only and name in OPT_IN):
             continue
         print(f"[{name}]", flush=True)
         fn(args, out)

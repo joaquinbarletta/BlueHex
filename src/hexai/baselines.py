@@ -22,6 +22,10 @@ class RandomAgent:
         """Re-seed the generator."""
         self.rng = random.Random(self.seed)
 
+    def decide_swap(self, board: Board, player: int) -> bool:
+        """Swap with probability 1/2."""
+        return self.rng.random() < 0.5
+
     def select_move(self, board: Board, player: int = 1) -> int:
         """Random legal action."""
         cells = empty_cells([list(row) for row in board])

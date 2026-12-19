@@ -8,7 +8,7 @@ Used only to measure the speed-up of the incremental Union-Find.
 from __future__ import annotations
 
 from hexai.agent import HexAgent
-from hexai.board import candidate_actions, clone_board, empty_cells
+from hexai.board import clone_board, empty_cells
 from hexai.mcts import MCTS, Node
 from hexai.union_find import build_uf
 
@@ -30,7 +30,7 @@ class RebuildUFMCTS(MCTS):
         child = Node(
             board=board,
             player_to_move=-player,
-            candidates=candidate_actions(board, -player),
+            candidates=self.candidates(board, -player),
             uf_p1=uf_p1,
             uf_p2=uf_p2,
             prev_action=action,

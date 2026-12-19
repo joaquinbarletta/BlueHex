@@ -85,6 +85,8 @@ class MCTS:
         c_explore: UCB1 exploration constant ``C``.
         rave_k: RAVE equivalence parameter ``K`` in ``beta = sqrt(K / (3N + K))``.
         use_rave: blend AMAF values into the selection score.
+        candidate_filter: restrict expansions to :func:`candidate_actions` (cells next to
+            a stone plus own bridge cells); ``False`` considers every empty cell.
         expand_best_at_root: at the root pop the *last* untried action (the best one
             when the list is sorted ascending by score) instead of a random one.
     """
@@ -96,12 +98,20 @@ class MCTS:
         rave_k: float = 1000,
         use_rave: bool = True,
         expand_best_at_root: bool = False,
+        candidate_filter: bool = True,
     ) -> None:
         self.rng = rng
         self.c_explore = c_explore
         self.rave_k = rave_k
         self.use_rave = use_rave
         self.expand_best_at_root = expand_best_at_root
+        self.candidate_filter = candidate_filter
+
+    def candidates(self, board: Board, player: int) -> list[int]:
+        """Moves a node may expand: filtered candidates or every empty cell."""
+        if self.candidate_filter:
+            return candidate_actions(board, player)
+        return empty_cells(board)
 
     # --- tree policy -----------------------------------------------------------------
     def select_child(self, node: Node) -> Node:
@@ -159,7 +169,7 @@ class MCTS:
         child = Node(
             board=board,
             player_to_move=-player,
-            candidates=candidate_actions(board, -player),
+            candidates=self.candidates(board, -player),
             uf_p1=uf_p1,
             uf_p2=uf_p2,
             prev_action=action,

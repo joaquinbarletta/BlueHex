@@ -9,7 +9,6 @@ from typing import Any, Literal
 
 from hexai.board import (
     Board,
-    candidate_actions,
     canonicalize,
     empty_cells,
     save_bridge,
@@ -46,6 +45,7 @@ class AgentConfig:
     use_rave: bool = True
     dijkstra_ordering: OrderingMode = "fixed"
     use_tactics: bool = True
+    use_candidate_filtering: bool = True
     seed: int | None = None
 
     def __post_init__(self) -> None:
@@ -69,6 +69,7 @@ class MoveResult:
     elapsed: float
     best_visits: int
     source: str
+    value: float | None = None  # win-rate estimate of the chosen child (MCTS moves only)
 
 
 class HexAgent:
@@ -122,9 +123,30 @@ class HexAgent:
                 result.elapsed,
                 result.best_visits,
                 result.source,
+                result.value,
             )
         self.last_result = result
         return result
+
+    def decide_swap(self, board: Any, player: int) -> bool:
+        """Swap-rule decision for the second player (``player``) after the opening move.
+
+        Runs two searches with the configured budget and swaps if the estimated win rate
+        after swapping (``1 - opponent's best value``) beats keeping the position and
+        playing normally. Returns False if either estimate is missing (tactical moves).
+        """
+        grid = to_board(board.tolist() if hasattr(board, "tolist") else board)
+        stones = [(r, c) for r, row in enumerate(grid) for c, v in enumerate(row) if v != 0]
+        if len(stones) != 1 or grid[stones[0][0]][stones[0][1]] != -player:
+            return False
+        (row, col), size = stones[0], len(grid)
+        keep = self.search(grid, player)
+        swapped = [[0] * size for _ in range(size)]
+        swapped[col][row] = player
+        reply = self.search(swapped, -player)
+        if keep.value is None or reply.value is None:
+            return False
+        return 1.0 - reply.value > keep.value
 
     def _make_mcts(self) -> MCTS:
         cfg = self.config
@@ -134,6 +156,7 @@ class HexAgent:
             rave_k=cfg.rave_k,
             use_rave=cfg.use_rave,
             expand_best_at_root=cfg.dijkstra_ordering == "fixed",
+            candidate_filter=cfg.use_candidate_filtering,
         )
 
     def _search_p1(self, board: Board) -> MoveResult:
@@ -159,10 +182,11 @@ class HexAgent:
             if save is not None:
                 return quick(save, "bridge")
 
+        mcts = self._make_mcts()
         root = Node(
             board=[row[:] for row in board],
             player_to_move=1,
-            candidates=candidate_actions(board, 1),
+            candidates=mcts.candidates(board, 1),
             uf_p1=uf_p1,
             uf_p2=uf_p2,
         )
@@ -170,7 +194,7 @@ class HexAgent:
             # Ascending: the best candidate is last, so "fixed" mode can pop() it.
             root.not_explored.sort(key=lambda a: dijkstra_score(board, a, size))
 
-        stats = self._make_mcts().run(root, cfg.time_budget, cfg.max_iterations)
+        stats = mcts.run(root, cfg.time_budget, cfg.max_iterations)
         elapsed = time.perf_counter() - start
 
         if not root.children:
@@ -182,5 +206,11 @@ class HexAgent:
         action = best.prev_action
         assert action is not None
         return MoveResult(
-            action, *divmod(action, size), stats.iterations, elapsed, best.sims, "mcts"
+            action,
+            *divmod(action, size),
+            stats.iterations,
+            elapsed,
+            best.sims,
+            "mcts",
+            best.wins / best.sims,
         )

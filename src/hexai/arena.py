@@ -78,11 +78,13 @@ def schedule(n_games: int) -> list[tuple[int, int]]:
     return [combos[i % 4] for i in range(n_games)]
 
 
-def _play_one(args: tuple[AgentSpec, AgentSpec, int, int, int, int]) -> GameRecord:
-    spec_a, spec_b, size, a_player, first_player, seed = args
+def _play_one(args: tuple[AgentSpec, AgentSpec, int, int, int, int, bool]) -> GameRecord:
+    spec_a, spec_b, size, a_player, first_player, seed, swap_rule = args
     agent_a = spec_a.build(2 * seed)
     agent_b = spec_b.build(2 * seed + 1)
-    return play_game(agent_a, agent_b, size, a_player=a_player, first_player=first_player)
+    return play_game(
+        agent_a, agent_b, size, a_player=a_player, first_player=first_player, swap_rule=swap_rule
+    )
 
 
 def _pool_map(func, items: list, workers: int) -> Iterable:
@@ -104,6 +106,7 @@ def run_match(
     size: int = 7,
     seed: int = 0,
     workers: int = 1,
+    swap_rule: bool = False,
 ) -> MatchResult:
     """Play ``n_games`` between ``a`` and ``b``, alternating colours and who moves first.
 
@@ -111,7 +114,7 @@ def run_match(
     iteration-bounded matches are reproducible regardless of ``workers``.
     """
     jobs = [
-        (spec_a, spec_b, size, a_player, first, seed + i)
+        (spec_a, spec_b, size, a_player, first, seed + i, swap_rule)
         for i, (a_player, first) in enumerate(schedule(n_games))
     ]
     records = list(_pool_map(_play_one, jobs, workers))
