@@ -540,32 +540,47 @@ docs/             DEPLOY.md, DEV_LOG.md
 
 ## Development & use of AI tools
 
-> TODO(Joaco): write this section in your own words. Suggested structure:
+**What I wrote.** The original agent (`legacy/agent.py`) was my course project
+for Fundamentos de IA at UdeSA: MCTS with RAVE, incremental Union-Find,
+Dijkstra-based move ordering and bridge tactics. It is kept in the repo exactly
+as submitted, except that the class was renamed to `LegacyBlueHexAgent`.
 
-### What I wrote
+**What I delegated.** I used Claude Code to turn that file into this repo:
+refactoring into modules, tests, the benchmark suite, the CLI, the FastAPI
+service, Docker and CI. I gave it a phased spec, drafted with help from Claude
+in chat, with explicit rules: commit after each phase, never report a number
+that wasn't produced by an actual run, log its own mistakes in
+`docs/DEV_LOG.md`, and ask before pushing or deploying. I used Claude in chat
+as a second reviewer to question Claude Code's results and conclusions.
 
-TODO(Joaco): the original algorithm, written for the *Fundamentos de IA* course
-assignment: MCTS + RAVE, incremental Union-Find, Dijkstra ordering, bridge tactics. Why
-those choices.
+**How I validated it.**
+- Equivalence tests (run in CI): with the same seed and iteration budget, the
+  refactored agent plays exactly the same moves as my original code.
+- A deterministic mirror test proves the player canonicalization is correct:
+  a game played as −1 is the exact transpose of the same game played as +1.
+- Every benchmark reports 95% confidence intervals, was repeated across
+  several seeds, and any result whose interval includes 50% is labeled as not
+  significant.
 
-### What I delegated to Claude Code
-
-TODO(Joaco): the refactor into modules, tests, baselines/arena/benchmarks, CLI, REST API,
-persistence, Docker/CI and the deploy guide. How you scoped and reviewed the work
-(phases, `PROGRESS.md`).
-
-### How I validated it
-
-TODO(Joaco): the move-by-move equivalence test against the original code (seeded RNG and
-a fake clock), the property tests (Hex has no draws; incremental UF == UF rebuilt from
-scratch), the 98% coverage, the reproducible benchmarks with confidence intervals, and the
-end-to-end `docker compose` check.
-
-### Mistakes I caught
-
-TODO(Joaco): pick from [`docs/DEV_LOG.md`](docs/DEV_LOG.md), for example the Wilson
-interval float edge case that crashed the full benchmark run, or the
-`from __future__ import annotations` + FastAPI dependency issue.
+**What went wrong and how it was caught.**
+- Code review found a bug in my original code: the Dijkstra move ordering was
+  computed but never used, because expansion picked a random index. Fixed and
+  measured; the effect on playing strength turned out to be negligible.
+- Claude Code reported "three identical runs" as evidence of robustness. With
+  fixed seeds that only shows determinism, so I had it rerun with new seeds.
+- My hypothesis that candidate filtering explained the loss to pure MCTS at
+  high budgets was tested and rejected: the filter actually helps.
+- A suspected implementation mismatch between the agent and the pure MCTS
+  baseline turned out to be my misreading of the result tables; a
+  deterministic equivalence test settled it.
+- I hypothesized that the forced bridge-saving tactic explained why the full
+  agent loses to pure MCTS at high budgets. An add-one ablation confirmed it
+  hurts on its own (pure MCTS drops to 38% at 10,000 iterations), but removing
+  it from the full agent doesn't close the gap (41%), so the loss most likely
+  comes from how the components interact. Left as an open question.
+- While removing personal data from the git history, Claude Code reintroduced
+  it in a log file; the verification I required (`git grep` over all commits)
+  caught it. The full list of tool errors is in `docs/DEV_LOG.md`.
 
 ---
 

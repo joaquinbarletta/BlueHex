@@ -92,7 +92,7 @@ Ver "Estado final y pendientes" al final.
 
 ## Fase 8 — README ✅
 
-- README en inglés: qué es + captura real (`docs/screenshot.png`, Edge headless contra `uvicorn`), quickstart (instalación, CLI con transcripción real, Docker, `curl` con respuesta real), How it works (MCTS, fórmula RAVE, UF incremental, Dijkstra, puentes, canonicalización, diagrama Mermaid de `select_move`), Results (solo números de `results/`; verificado automáticamente que los 54 números de la sección aparecen en `results/*.md`), API reference, arquitectura y decisiones, sección de IA con `TODO(Joaco)`, licencia MIT.
+- README en inglés: qué es + captura real (`docs/screenshot.png`, Edge headless contra `uvicorn`), quickstart (instalación, CLI con transcripción real, Docker, `curl` con respuesta real), How it works (MCTS, fórmula RAVE, UF incremental, Dijkstra, puentes, canonicalización, diagrama Mermaid de `select_move`), Results (solo números de `results/`; verificado automáticamente que los 54 números de la sección aparecen en `results/*.md`), API reference, arquitectura y decisiones, sección de IA (escrita por el autor, ronda 7), licencia MIT.
 - `results/README.md`: índice de archivos, comandos y advertencias (batería).
 - No se generó GIF (solo captura estática).
 
@@ -102,7 +102,7 @@ Ver "Estado final y pendientes" al final.
 - **Requiere tu decisión / acción:**
   1. Push a GitHub (no hecho). El usuario de GitHub ya figura en el badge y el `git clone` del README (ronda 6). La historia ya fue reescrita sin el apellido en contenidos (ver DEV_LOG #10); autor/committer: `Joaco` + email noreply de GitHub, fijado en `.git/config` del repo.
   2. Deploy en Cloud Run (no hecho; comandos en `docs/DEPLOY.md`).
-  3. Completar "Development & use of AI tools" del README (`TODO(Joaco)`).
+  3. ~~Completar "Development & use of AI tools" del README~~: hecho en la ronda 7 con el texto del autor.
   4. Opcional: re-correr `python benchmarks/run_all.py --only scaling perf throughput` **enchufado** para confirmar números absolutos de tiempo.
   5. Opcional: investigar por qué MCTS puro gana con presupuestos altos (round-robin entre variantes, tuning de `K` y `C`).
   6. `LICENSE` tiene titular genérico ("The BlueHex authors"): poné tu nombre si querés.
@@ -157,7 +157,7 @@ Resultados y estado de cada hipótesis (detalle en README §Results y `results/`
 - Última corrida (`results/nobridge_10k`, a batería por pedido del usuario, 100%; 666 s): agente completo con `tactic_save_bridge=False` vs. MCTS puro, 10k, 200 partidas: **41,0% [34,4–47,9]**. Sigue perdiendo igual que con la táctica (39,0%). `save_bridge` perjudica al puro, pero no explica la derrota del completo. La pregunta queda abierta (interacciones entre componentes); README actualizado.
 - No hay más experimentos. Repo listo para push. **Sin push.**
 - Verificación pre-push: clon limpio (sin `original/`): ruff limpio, 426 pasan + 25 salteados (equivalencia), cobertura 98,08% (CI exige 85%). Repo local: 451 pasan. `git grep -i barletta` sin coincidencias en ese momento (desde la ronda 6 aparece solo el usuario de GitHub en el README, por decisión del autor); todos los commits con `Joaco` + noreply.
-- Pendiente del autor: hacer push, deploy (opcional, `docs/DEPLOY.md`), completar `TODO(Joaco)` del README, titular de `LICENSE` (opcional), borrar el bundle de backup de la historia vieja.
+- Pendiente del autor: hacer push, deploy (opcional, `docs/DEPLOY.md`), borrar el bundle de backup de la historia vieja.
 
 ## Ronda 6 — renombre a BlueHex y código legacy
 
@@ -171,4 +171,4 @@ Resultados y estado de cada hipótesis (detalle en README §Results y `results/`
 - README: línea "by Joaquín Barletta" bajo el título. `LICENSE`: Copyright (c) 2026 Joaquín Barletta.
 - Historia reescrita: autor y committer de los 21 commits = `Joaquín Barletta` + email noreply; fechas sin cambios; UTF-8 verificado. `user.name` local actualizado. Backup previo: bundle en el scratchpad de la sesión.
 - Sin legajo ni otros datos personales en archivos ni en la historia (verificado con `git grep` sobre todos los commits).
-- **Pendiente:** el texto de la sección "Development & use of AI tools" (reemplaza los `TODO(Joaco)`); no llegó con el pedido. Sin push.
+- Sección "Development & use of AI tools" del README reemplazada por el texto del autor, textual. Sin push.
