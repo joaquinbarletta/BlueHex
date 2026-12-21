@@ -1,1 +1,1 @@
-"""HexAI REST API (FastAPI)."""
+"""BlueHex REST API (FastAPI)."""

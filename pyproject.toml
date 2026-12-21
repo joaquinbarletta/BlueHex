@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "hexai"
+name = "bluehex"
 version = "0.1.0"
 description = "Hex-playing agent (MCTS + RAVE, incremental Union-Find) with benchmarks and a REST API"
 readme = "README.md"
@@ -29,7 +29,7 @@ dev = [
 ]
 
 [project.scripts]
-hexai = "hexai.cli:main"
+bluehex = "bluehex.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -37,7 +37,7 @@ where = ["src"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-extend-exclude = ["original"]
+extend-exclude = ["original", "legacy"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "RUF"]
@@ -49,7 +49,7 @@ pythonpath = ["."]
 markers = ["slow: long-running tests"]
 
 [tool.coverage.run]
-source = ["hexai"]
+source = ["bluehex"]
 
 [tool.ruff.lint.per-file-ignores]
 # Typographic × and – are intentional in generated tables and chart labels.

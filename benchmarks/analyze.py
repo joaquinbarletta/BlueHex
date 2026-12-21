@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from run_all import BLUE, GRID, ORANGE, TEXT, TEXT_2, _plt, _style
 
-from hexai.arena import wilson_interval
+from bluehex.arena import wilson_interval
 
 
 def _pct(x: float) -> str:

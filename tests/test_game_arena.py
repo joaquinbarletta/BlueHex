@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from hexai.agent import AgentConfig, HexAgent
-from hexai.arena import AgentSpec, run_match, schedule, wilson_interval
-from hexai.baselines import PureMCTSAgent, RandomAgent
-from hexai.game import HexGame, IllegalMoveError, play_game
+from bluehex.agent import AgentConfig, BlueHexAgent
+from bluehex.arena import AgentSpec, run_match, schedule, wilson_interval
+from bluehex.baselines import PureMCTSAgent, RandomAgent
+from bluehex.game import HexGame, IllegalMoveError, play_game
 
 from .conftest import random_position
 
@@ -68,7 +68,7 @@ def test_pure_mcts_overrides_features() -> None:
 
 
 def test_play_game_records_result() -> None:
-    a = HexAgent(AgentConfig(max_iterations=30, time_budget=None, seed=0))
+    a = BlueHexAgent(AgentConfig(max_iterations=30, time_budget=None, seed=0))
     rec = play_game(a, RandomAgent(1), size=4, a_player=-1, first_player=1)
     assert rec.winner in (1, -1)
     assert len(set(rec.moves)) == len(rec.moves)
@@ -101,7 +101,7 @@ def test_agent_spec_validation() -> None:
 
 
 def test_run_match_is_reproducible_and_parallel_consistent() -> None:
-    spec_a = AgentSpec("hexai", "hexai", {"max_iterations": 40, "time_budget": None})
+    spec_a = AgentSpec("bluehex", "bluehex", {"max_iterations": 40, "time_budget": None})
     spec_b = AgentSpec("random", "random")
     serial = run_match(spec_a, spec_b, n_games=8, size=4, seed=5, workers=1)
     parallel = run_match(spec_a, spec_b, n_games=8, size=4, seed=5, workers=2)
@@ -117,4 +117,4 @@ def test_rebuild_uf_variant_plays_identical_moves(seed: int) -> None:
     """The slow benchmark variant must be an apples-to-apples copy of the real search."""
     board = random_position(7, 6 + seed, seed=seed)
     cfg = AgentConfig(max_iterations=150, time_budget=None, seed=seed, use_tactics=False)
-    assert RebuildUFAgent(cfg).select_move(board, 1) == HexAgent(cfg).select_move(board, 1)
+    assert RebuildUFAgent(cfg).select_move(board, 1) == BlueHexAgent(cfg).select_move(board, 1)

@@ -5,7 +5,7 @@ from __future__ import annotations
 import heapq
 import math
 
-from hexai.board import HEX_DIRS, Board
+from bluehex.board import HEX_DIRS, Board
 
 
 def dijkstra(board: Board, player: int, size: int) -> float:

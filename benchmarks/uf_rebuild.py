@@ -1,16 +1,16 @@
 """Benchmark-only MCTS variant that rebuilds Union-Find from scratch at every state.
 
-It is functionally equivalent to :class:`hexai.mcts.MCTS` (same tree, same rollouts,
+It is functionally equivalent to :class:`bluehex.mcts.MCTS` (same tree, same rollouts,
 same winner detection) but pays O(n^2) per state instead of O(alpha(n)) per move.
 Used only to measure the speed-up of the incremental Union-Find.
 """
 
 from __future__ import annotations
 
-from hexai.agent import HexAgent
-from hexai.board import clone_board, empty_cells
-from hexai.mcts import MCTS, Node
-from hexai.union_find import build_uf
+from bluehex.agent import BlueHexAgent
+from bluehex.board import clone_board, empty_cells
+from bluehex.mcts import MCTS, Node
+from bluehex.union_find import build_uf
 
 
 class RebuildUFMCTS(MCTS):
@@ -59,8 +59,8 @@ class RebuildUFMCTS(MCTS):
         return 0, actions[1], actions[-1]
 
 
-class RebuildUFAgent(HexAgent):
-    """HexAgent using :class:`RebuildUFMCTS`."""
+class RebuildUFAgent(BlueHexAgent):
+    """BlueHexAgent using :class:`RebuildUFMCTS`."""
 
-    name = "hexai-rebuild-uf"
+    name = "bluehex-rebuild-uf"
     mcts_class = RebuildUFMCTS

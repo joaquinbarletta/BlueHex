@@ -7,8 +7,8 @@ import random
 import time
 from dataclasses import dataclass
 
-from hexai.board import Board, candidate_actions, clone_board, empty_cells
-from hexai.union_find import UnionFind, apply_move
+from bluehex.board import Board, candidate_actions, clone_board, empty_cells
+from bluehex.union_find import UnionFind, apply_move
 
 
 class Node:

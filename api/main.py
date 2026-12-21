@@ -19,8 +19,8 @@ from api import service
 from api.db import make_engine, run_migrations
 from api.schemas import GameCreate, GameState, HumanMove, MoveRequest, MoveResponse
 from api.settings import Settings
-from hexai import __version__
-from hexai.union_find import winner
+from bluehex import __version__
+from bluehex.union_find import winner
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -51,7 +51,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             engine.dispose()
 
     app = FastAPI(
-        title="HexAI",
+        title="BlueHex",
         version=__version__,
         summary="Hex-playing agent (MCTS + RAVE) as a service.",
         description=(

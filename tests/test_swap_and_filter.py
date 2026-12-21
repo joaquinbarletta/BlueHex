@@ -6,19 +6,21 @@ import random
 
 import pytest
 
-from hexai.agent import AgentConfig, HexAgent
-from hexai.arena import AgentSpec, run_match
-from hexai.baselines import PureMCTSAgent, RandomAgent
-from hexai.board import candidate_actions, canonicalize, empty_board, empty_cells
-from hexai.game import HexGame, IllegalMoveError, play_game
-from hexai.mcts import MCTS, Node
-from hexai.union_find import UnionFind
+from bluehex.agent import AgentConfig, BlueHexAgent
+from bluehex.arena import AgentSpec, run_match
+from bluehex.baselines import PureMCTSAgent, RandomAgent
+from bluehex.board import candidate_actions, canonicalize, empty_board, empty_cells
+from bluehex.game import HexGame, IllegalMoveError, play_game
+from bluehex.mcts import MCTS, Node
+from bluehex.union_find import UnionFind
 
 from .conftest import random_position
 
 
-def _agent(**kw) -> HexAgent:
-    return HexAgent(AgentConfig(**{"time_budget": None, "max_iterations": 100, "seed": 0, **kw}))
+def _agent(**kw) -> BlueHexAgent:
+    return BlueHexAgent(
+        AgentConfig(**{"time_budget": None, "max_iterations": 100, "seed": 0, **kw})
+    )
 
 
 # --------------------------------------------------------------------------- engine
@@ -120,7 +122,7 @@ def test_pure_mcts_can_decide_swap_and_random_is_seeded() -> None:
 
 
 def test_run_match_with_swap_is_reproducible() -> None:
-    spec_a = AgentSpec("hexai", "hexai", {"max_iterations": 40, "time_budget": None})
+    spec_a = AgentSpec("bluehex", "bluehex", {"max_iterations": 40, "time_budget": None})
     spec_b = AgentSpec("random", "random")
     one = run_match(spec_a, spec_b, n_games=8, size=4, seed=3, swap_rule=True)
     two = run_match(spec_a, spec_b, n_games=8, size=4, seed=3, swap_rule=True, workers=2)

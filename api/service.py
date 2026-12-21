@@ -15,9 +15,9 @@ from starlette.concurrency import run_in_threadpool
 from api.models import Game, Move
 from api.schemas import GameCreate, GameState, MoveOut
 from api.settings import Settings
-from hexai.agent import AgentConfig, HexAgent, MoveResult
-from hexai.board import Board
-from hexai.game import HexGame
+from bluehex.agent import AgentConfig, BlueHexAgent, MoveResult
+from bluehex.board import Board
+from bluehex.game import HexGame
 
 
 class NotFoundError(Exception):
@@ -34,7 +34,7 @@ class BadMoveError(Exception):
 
 def compute_move(board: Board, player: int, config: AgentConfig) -> MoveResult:
     """Pure function (picklable) so it can run in a thread or a process pool."""
-    return HexAgent(config).search(board, player)
+    return BlueHexAgent(config).search(board, player)
 
 
 @dataclass

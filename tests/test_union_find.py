@@ -6,8 +6,8 @@ import random
 
 import pytest
 
-from hexai.board import empty_board
-from hexai.union_find import UnionFind, apply_move, build_uf, winner, winning_move
+from bluehex.board import empty_board
+from bluehex.union_find import UnionFind, apply_move, build_uf, winner, winning_move
 
 
 def _line(size: int, player: int) -> list[tuple[int, int]]:

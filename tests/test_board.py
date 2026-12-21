@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from hexai.board import (
+from bluehex.board import (
     BRIDGE_PATTERNS,
     HEX_DIRS,
     candidate_actions,

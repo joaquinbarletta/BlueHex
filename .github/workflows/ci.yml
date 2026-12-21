@@ -35,7 +35,7 @@ jobs:
       - run: pip install -e ".[api,dev]"
       - name: pytest with coverage
         run: >
-          pytest --cov=hexai --cov=api --cov-report=term-missing
+          pytest --cov=bluehex --cov=api --cov-report=term-missing
           --cov-report=xml --cov-fail-under=85
 
   api-postgres:
@@ -45,15 +45,15 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_USER: hexai
-          POSTGRES_PASSWORD: hexai
-          POSTGRES_DB: hexai
+          POSTGRES_USER: bluehex
+          POSTGRES_PASSWORD: bluehex
+          POSTGRES_DB: bluehex
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U hexai" --health-interval 2s
+          --health-cmd "pg_isready -U bluehex" --health-interval 2s
           --health-timeout 3s --health-retries 30
     env:
-      TEST_DATABASE_URL: postgresql+psycopg://hexai:hexai@localhost:5432/hexai
+      TEST_DATABASE_URL: postgresql+psycopg://bluehex:bluehex@localhost:5432/bluehex
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -66,11 +66,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t hexai:ci .
+      - run: docker build -t bluehex:ci .
       - name: smoke test the image
         run: |
-          docker run -d --name hexai -p 8080:8080 hexai:ci
+          docker run -d --name bluehex -p 8080:8080 bluehex:ci
           for i in $(seq 1 30); do curl -fs localhost:8080/health && break; sleep 1; done
           curl -fs -X POST localhost:8080/v1/move -H 'Content-Type: application/json' \
             -d '{"board":[[0,0,0],[0,0,0],[0,0,0]],"player":1,"time_budget":0.2}'
-          docker logs hexai
+          docker logs bluehex

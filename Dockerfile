@@ -16,7 +16,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH" \
     PORT=8080 \
-    DATABASE_URL=sqlite:////app/data/hexai.db
+    DATABASE_URL=sqlite:////app/data/bluehex.db
 RUN useradd --create-home --uid 10001 app \
     && mkdir -p /app/data && chown app:app /app/data
 WORKDIR /app

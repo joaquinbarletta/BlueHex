@@ -1,4 +1,4 @@
-"""The HexAI agent: tactics + MCTS/RAVE with a Dijkstra-ordered root."""
+"""The BlueHex agent: tactics + MCTS/RAVE with a Dijkstra-ordered root."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import time
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from hexai.board import (
+from bluehex.board import (
     Board,
     canonicalize,
     empty_cells,
@@ -16,9 +16,9 @@ from hexai.board import (
     transpose_action,
     validate_board,
 )
-from hexai.heuristics import dijkstra_score
-from hexai.mcts import MCTS, Node
-from hexai.union_find import build_uf, winner, winning_move
+from bluehex.heuristics import dijkstra_score
+from bluehex.mcts import MCTS, Node
+from bluehex.union_find import build_uf, winner, winning_move
 
 OrderingMode = Literal["off", "legacy", "fixed"]
 
@@ -78,14 +78,14 @@ class MoveResult:
     value: float | None = None  # win-rate estimate of the chosen child (MCTS moves only)
 
 
-class HexAgent:
+class BlueHexAgent:
     """Hex agent using pre-MCTS tactics and MCTS with UCB1 + RAVE.
 
     It can play either colour: positions for ``-1`` are canonicalised to ``+1``
     (``-board.T``), searched, and the action is transposed back.
     """
 
-    name = "hexai"
+    name = "bluehex"
     mcts_class: type[MCTS] = MCTS
 
     def __init__(self, config: AgentConfig | None = None) -> None:

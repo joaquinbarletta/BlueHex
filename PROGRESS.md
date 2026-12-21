@@ -6,15 +6,15 @@ Registro del avance por fases. Si la sesión se corta, retomar desde acá.
 
 - `git init`, `.gitignore` (Python, `original/`, `agente.py`, `.env`, `.venv/`, `results/raw/`, bases SQLite locales).
 - El archivo original estaba en `agente.py` (raíz), no en `original/hex_agent.py` como decía el prompt: se movió a `original/hex_agent.py` (ignorado por git).
-- `pyproject.toml` con extras `api` y `dev` (Alembic agregado a `api` porque la Fase 6 pide migraciones). Entry point `hexai = hexai.cli:main`.
-- Estructura `src/hexai`, `api/`, `tests/`, `benchmarks/`, `results/`, `docs/`.
+- `pyproject.toml` con extras `api` y `dev` (Alembic agregado a `api` porque la Fase 6 pide migraciones). Entry point `bluehex = bluehex.cli:main`.
+- Estructura `src/bluehex`, `api/`, `tests/`, `benchmarks/`, `results/`, `docs/`.
 - Entorno: Python 3.11.2 en `.venv/`, instalado con `pip install -e ".[api,dev]"`.
 
 ## Fase 1 — Refactor sin cambios de comportamiento ✅
 
-- Módulos: `board.py` (HEX_DIRS, BRIDGE_PATTERNS, `candidate_actions`, `save_bridge`, helpers), `union_find.py` (`UnionFind`, `apply_move`, `build_uf`, `winner`, `winning_move`), `heuristics.py` (`dijkstra`, `dijkstra_score`), `mcts.py` (`Node`, `MCTS`), `agent.py` (`HexAgent`, `AgentConfig`, `MoveResult`).
+- Módulos: `board.py` (HEX_DIRS, BRIDGE_PATTERNS, `candidate_actions`, `save_bridge`, helpers), `union_find.py` (`UnionFind`, `apply_move`, `build_uf`, `winner`, `winning_move`), `heuristics.py` (`dijkstra`, `dijkstra_score`), `mcts.py` (`Node`, `MCTS`), `agent.py` (`BlueHexAgent`, `AgentConfig`, `MoveResult`).
 - `random.Random(seed)` propio; `max_iterations` reemplaza al tiempo cuando está seteado.
-- `HexAgent.search()` devuelve `MoveResult` (acción, fila, columna, iteraciones, tiempo, visitas del mejor hijo, origen: win/block/bridge/mcts/fallback); `select_move()` devuelve la acción y guarda `last_result`.
+- `BlueHexAgent.search()` devuelve `MoveResult` (acción, fila, columna, iteraciones, tiempo, visitas del mejor hijo, origen: win/block/bridge/mcts/fallback); `select_move()` devuelve la acción y guarda `last_result`.
 - Se eliminó la identificación personal del original (nombre de la clase / `__str__`).
 - `dijkstra_score` trabaja sobre una copia.
 - Representación interna: `list[list[int]]` (indexar numpy celda por celda es mucho más lento); `to_board()` acepta numpy o listas.
@@ -27,11 +27,11 @@ Registro del avance por fases. Si la sesión se corta, retomar desde acá.
    - **Observación (para medir en Fase 4):** la selección se detiene en la raíz mientras tenga candidatos sin expandir, así que las primeras N iteraciones (N = cantidad de candidatos) expanden *todos* los hijos de la raíz, en cualquier modo. El orden solo cambia en qué iteración se crea cada hijo, no si se crea. Es esperable que el fix tenga un efecto chico salvo con presupuestos menores a N. No se cambió el algoritmo más allá de lo pedido; una alternativa con efecto real (prior heurístico / progressive bias) queda como decisión pendiente.
 2. **Ambos colores por canonicalización:** si el agente juega como `-1`, busca sobre `-board.T` como `+1` y mapea la acción con `(r, c) → (c, r)`. Tests: `HEX_DIRS` cerrado bajo trasposición, adyacencia preservada, ganador intercambiado, involución, y `select_move(b, -1) == T(select_move(canon(b), +1))`.
 3. **Validaciones:** jugador ∈ {1, -1}, tablero no vacío y cuadrado, valores en {-1, 0, 1} (se valida *antes* de convertir a `int`, para no aceptar `0.5` como `0`), sin ganador y con al menos una celda vacía. También se valida `AgentConfig`.
-- `HexAgent.mcts_class` permite inyectar una variante de MCTS (se usa para el benchmark de UF reconstruido).
+- `BlueHexAgent.mcts_class` permite inyectar una variante de MCTS (se usa para el benchmark de UF reconstruido).
 
 ## Fase 3 — Tests ✅
 
-- 355 tests, cobertura 98% de `src/hexai` (objetivo ≥ 85%).
+- 355 tests, cobertura 98% de `src/bluehex` (objetivo ≥ 85%).
 - `test_union_find.py`: victoria por los bordes correctos para cada jugador (incluida la cadena en anti-diagonal, que es adyacente en hex, y la diagonal principal, que no), sin victoria por los bordes equivocados, `copy()` independiente, compresión de caminos, y equivalencia **UF incremental vs. reconstruido** (misma partición de celdas y mismo ganador) en 20 secuencias aleatorias completas.
 - `test_board.py`: 6 patrones de puente con forma verificada, `save_bridge` ante intrusión por cada lado y puente ya muerto, candidatos.
 - `test_agent.py`: gana en 1 y bloquea en 1 (ambos colores), tácticas desactivables, jugada legal en 3×3–11×11 con ambos colores, todas las variantes (RAVE on/off × off/legacy/fixed), reproducibilidad con semilla, presupuesto de tiempo, fallback, propiedad "sin empates" (200 tableros llenos al azar tienen exactamente un ganador) y partidas aleatorias que terminan con un único ganador.
@@ -48,8 +48,8 @@ Registro del avance por fases. Si la sesión se corta, retomar desde acá.
 
 ## Fase 5 — CLI ✅
 
-- `hexai play --size 7 --time 2 --human-color red|blue [--first red|blue] [--seed N]`: tablero hex en ASCII con filas desplazadas, bordes marcados (`R|`…`|R`, `B` arriba/abajo), coordenadas `c4`, última jugada en minúscula, manejo de entradas inválidas, `q`/EOF/Ctrl-C para salir.
-- `hexai bench ...`: reenvía los argumentos a `benchmarks/run_all.py` (subproceso: evita problemas de `multiprocessing` con `spawn` al lanzar el script desde otro `__main__`).
+- `bluehex play --size 7 --time 2 --human-color red|blue [--first red|blue] [--seed N]`: tablero hex en ASCII con filas desplazadas, bordes marcados (`R|`…`|R`, `B` arriba/abajo), coordenadas `c4`, última jugada en minúscula, manejo de entradas inválidas, `q`/EOF/Ctrl-C para salir.
+- `bluehex bench ...`: reenvía los argumentos a `benchmarks/run_all.py` (subproceso: evita problemas de `multiprocessing` con `spawn` al lanzar el script desde otro `__main__`).
 - Red = `+1` (izquierda↔derecha), Blue = `-1` (arriba↔abajo).
 
 ## Pendiente
@@ -58,11 +58,11 @@ Ver "Estado final y pendientes" al final.
 
 ## Fase 6 — API REST ✅
 
-- `api/`: `settings.py` (env: `DATABASE_URL`, `HEXAI_MAX_TIME_BUDGET`, `HEXAI_DEFAULT_TIME_BUDGET`, `HEXAI_MAX_ITERATIONS`, `HEXAI_EXECUTOR`, `HEXAI_RUN_MIGRATIONS`, `HEXAI_CORS_ORIGINS`; normaliza `postgres://` → `postgresql+psycopg://`), `models.py`, `db.py`, `schemas.py`, `service.py`, `main.py` (factory `create_app`).
+- `api/`: `settings.py` (env: `DATABASE_URL`, `BLUEHEX_MAX_TIME_BUDGET`, `BLUEHEX_DEFAULT_TIME_BUDGET`, `BLUEHEX_MAX_ITERATIONS`, `BLUEHEX_EXECUTOR`, `BLUEHEX_RUN_MIGRATIONS`, `BLUEHEX_CORS_ORIGINS`; normaliza `postgres://` → `postgresql+psycopg://`), `models.py`, `db.py`, `schemas.py`, `service.py`, `main.py` (factory `create_app`).
 - Endpoints: `GET /health`, `POST /v1/move`, `POST /v1/games` (201; si empieza el agente ya incluye su jugada), `POST /v1/games/{id}/moves`, `GET /v1/games/{id}`, `GET /` (página SVG), `/docs`.
 - Códigos: 422 validación de esquema (tamaño 3–13, cuadrado, valores, `StrictInt` rechaza `0.5`/`true`, cantidades de piedras vs. turno, `time_budget` ∈ (0, 5]); 400 jugada fuera del tablero de *esa* partida; 404 partida inexistente; 409 partida terminada / celda ocupada / tablero con ganador / escritura concurrente.
 - Persistencia: SQLAlchemy 2.0, tablas `games` y `moves`; el tablero **no se guarda**: se reconstruye repitiendo las jugadas (única fuente de verdad). `UNIQUE(game_id, ply)` → si dos requests juegan a la vez sobre la misma partida, la segunda falla con 409 en vez de corromper el estado. Alembic (`migrations/`, revisión `0001`), aplicado al iniciar (desactivable).
-- MCTS fuera del event loop: `run_in_threadpool` por defecto; `HEXAI_EXECUTOR=process` usa un `ProcessPoolExecutor` (paraleliza de verdad, el GIL limita a los threads). Testeados ambos.
+- MCTS fuera del event loop: `run_in_threadpool` por defecto; `BLUEHEX_EXECUTOR=process` usa un `ProcessPoolExecutor` (paraleliza de verdad, el GIL limita a los threads). Testeados ambos.
 - Se agregó `first_player` (opcional) a `POST /v1/games`: el prompt no definía quién empieza.
 - Bonus: `GET /` sirve `api/static/index.html` (SVG, JS vanilla), con `?game=<id>` para reanudar/compartir. Verificado con Edge headless contra `uvicorn` real.
 - Tests: 32 de API con `TestClient` contra SQLite temporal migrado con Alembic, 50 iteraciones por jugada.
@@ -74,7 +74,7 @@ Ver "Estado final y pendientes" al final.
 - `alembic upgrade head` verificado dentro de la imagen (lo usa el Cloud Run job de migraciones).
 - `.github/workflows/ci.yml`: `ruff check`, `ruff format --check`, pytest + cobertura (`--cov-fail-under=85`) en Python 3.11/3.12/3.13, tests de la API contra un servicio Postgres real (`TEST_DATABASE_URL`) y build + smoke test de la imagen. (No se pudo ejecutar el workflow: no hay remoto todavía.)
 - `docs/DEPLOY.md`: Cloud Run + Artifact Registry + Neon o Cloud SQL, secreto en Secret Manager, migraciones como Cloud Run job, rollback y limpieza. **No se ejecutó nada en la nube.**
-- `.env.example`, `.dockerignore`, `LICENSE` (MIT, titular genérico "The HexAI authors": cambiarlo si querés tu nombre).
+- `.env.example`, `.dockerignore`, `LICENSE` (MIT, titular genérico "The BlueHex authors": cambiarlo si querés tu nombre).
 
 ## Problemas durante las corridas de benchmarks
 
@@ -98,14 +98,14 @@ Ver "Estado final y pendientes" al final.
 
 ## Estado final y pendientes
 
-- Todas las fases completas. 442 tests (tras la ronda 2), cobertura 98% (`hexai` + `api`), ruff limpio.
+- Todas las fases completas. 442 tests (tras la ronda 2), cobertura 98% (`bluehex` + `api`), ruff limpio.
 - **Requiere tu decisión / acción:**
-  1. Push a GitHub (no hecho). Reemplazar `OWNER` en los badges y el `git clone` del README. La historia ya fue reescrita sin el apellido en contenidos (ver DEV_LOG #10); autor/committer: `Joaco` + email noreply de GitHub, fijado en `.git/config` del repo.
+  1. Push a GitHub (no hecho). El usuario de GitHub ya figura en el badge y el `git clone` del README (ronda 6). La historia ya fue reescrita sin el apellido en contenidos (ver DEV_LOG #10); autor/committer: `Joaco` + email noreply de GitHub, fijado en `.git/config` del repo.
   2. Deploy en Cloud Run (no hecho; comandos en `docs/DEPLOY.md`).
   3. Completar "Development & use of AI tools" del README (`TODO(Joaco)`).
   4. Opcional: re-correr `python benchmarks/run_all.py --only scaling perf throughput` **enchufado** para confirmar números absolutos de tiempo.
   5. Opcional: investigar por qué MCTS puro gana con presupuestos altos (round-robin entre variantes, tuning de `K` y `C`).
-  6. `LICENSE` tiene titular genérico ("The HexAI authors"): poné tu nombre si querés.
+  6. `LICENSE` tiene titular genérico ("The BlueHex authors"): poné tu nombre si querés.
   7. Aviso de deprecación de Starlette (`httpx` → `httpx2` en `TestClient`): solo un warning en tests.
 
 ## Ronda 2 — experimentos pedidos antes de cerrar resultados ✅
@@ -113,7 +113,7 @@ Ver "Estado final y pendientes" al final.
 Hecho (código, commit `b050f0c`):
 - `AgentConfig.use_candidate_filtering` (`MCTS.candidates`: filtro o todas las celdas vacías). Con el filtro activado el comportamiento es idéntico (equivalencia con el original sigue pasando).
 - `MoveResult.value`: win rate estimado del hijo elegido (solo jugadas MCTS).
-- Regla de swap en `HexGame` (`swap_rule`, `can_swap`, `swap`): la piedra de apertura en (r, c) pasa a ser del que hace swap en (c, r) — la imagen espejo bajo `-board.T` —, los colores quedan con sus jugadores y vuelve a mover quien abrió. `HexAgent.decide_swap` compara dos búsquedas (jugar normal vs. swap); `RandomAgent` decide al azar; agentes sin `decide_swap` nunca hacen swap.
+- Regla de swap en `HexGame` (`swap_rule`, `can_swap`, `swap`): la piedra de apertura en (r, c) pasa a ser del que hace swap en (c, r) — la imagen espejo bajo `-board.T` —, los colores quedan con sus jugadores y vuelve a mover quien abrió. `BlueHexAgent.decide_swap` compara dos búsquedas (jugar normal vs. swap); `RandomAgent` decide al azar; agentes sin `decide_swap` nunca hacen swap.
 - `run_all.py`: suites opt-in `filter`, `swap`, `cexplore`; columnas `size`, `swapped`, `swap_rule` en los CSV por partida.
 - `benchmarks/analyze.py`: winrates por color × quién abre, chequeo de simetría de color, primer jugador *efectivo* con swap, distribución de largo de partida (`game_length.png`), dispersión entre semillas (`seeds.md`).
 - Test determinista de simetría de color (`tests/test_colour_symmetry.py`): una partida y su espejo (colores y apertura invertidos, mismas semillas) son idénticas jugada por jugada (transpuestas). Prueba de mutación: si se rompe la canonicalización (trasponer sin negar), el test falla. → un sesgo de color por canonicalización es imposible por construcción.
@@ -134,9 +134,9 @@ Resultados y estado de cada hipótesis (detalle en README §Results y `results/`
 - **Bugs:** ninguno nuevo en esta ronda (nada para DEV_LOG). Anomalía no-bug: el primer emparejamiento de `filter_10k` tardó ~7× más (mismo agente, misma cantidad de iteraciones, 37.600 s vs 4.800 s): estado de la máquina; resultados por iteraciones, no afectados. Documentado en `results/README.md`.
 - Tests: 442, cobertura 98% (tras la ronda 3: 449). **Sin push** hasta revisión.
 
-## Ronda 3 — ¿núcleo de HexAgent y PureMCTSAgent equivalente?
+## Ronda 3 — ¿núcleo de BlueHexAgent y PureMCTSAgent equivalente?
 
-- `PureMCTSAgent` es una subclase de `HexAgent` que solo fuerza `use_rave=False`, `use_tactics=False`, `dijkstra_ordering="off"`; ambos usan la misma clase `MCTS` (selección, expansión, rollout, backprop, nodos terminales, elección final y candidatos internos son el mismo código).
+- `PureMCTSAgent` es una subclase de `BlueHexAgent` que solo fuerza `use_rave=False`, `use_tactics=False`, `dijkstra_ordering="off"`; ambos usan la misma clase `MCTS` (selección, expansión, rollout, backprop, nodos terminales, elección final y candidatos internos son el mismo código).
 - Test determinista `tests/test_pure_core_equivalence.py` (7 casos): misma jugada, iteraciones, visitas y valor en 12 posiciones aleatorias × {5×5, 7×7} × {con, sin filtro}, y partidas completas idénticas. Pasa.
 - Enfrentamiento a 10k, 200 partidas (`results/core_10k`, a batería, determinista por iteraciones): 47,5% [40,7–54,4], sin diferencia significativa.
 - Conclusión: no hay bug en el núcleo heredado; nada para DEV_LOG. El 80,5% era puro con filtro vs. puro **sin** filtro, no contra el puro de referencia. La brecha de 39% a 10k viene de RAVE + tácticas + ordenamiento combinados; el ordenamiento solo no se midió a 10k.
@@ -155,6 +155,13 @@ Resultados y estado de cada hipótesis (detalle en README §Results y `results/`
 
 - DEV_LOG #11: `on_ac_power` se leía al final de la corrida. Corregido: `on_ac_power_start` / `on_ac_power_end` en `*_meta.json` y en el `.md`; test de humo verifica ambas claves.
 - Última corrida (`results/nobridge_10k`, a batería por pedido del usuario, 100%; 666 s): agente completo con `tactic_save_bridge=False` vs. MCTS puro, 10k, 200 partidas: **41,0% [34,4–47,9]**. Sigue perdiendo igual que con la táctica (39,0%). `save_bridge` perjudica al puro, pero no explica la derrota del completo. La pregunta queda abierta (interacciones entre componentes); README actualizado.
-- No hay más experimentos. Repo listo para push con `OWNER` como placeholder (lo reemplaza el autor). **Sin push.**
-- Verificación pre-push: clon limpio (sin `original/`): ruff limpio, 426 pasan + 25 salteados (equivalencia), cobertura 98,08% (CI exige 85%). Repo local: 451 pasan. `git grep -i barletta` sin coincidencias; todos los commits con `Joaco` + noreply.
-- Pendiente del autor: reemplazar `OWNER` (badge y `git clone` del README), hacer push, deploy (opcional, `docs/DEPLOY.md`), completar `TODO(Joaco)` del README, titular de `LICENSE` (opcional), borrar el bundle de backup de la historia vieja.
+- No hay más experimentos. Repo listo para push. **Sin push.**
+- Verificación pre-push: clon limpio (sin `original/`): ruff limpio, 426 pasan + 25 salteados (equivalencia), cobertura 98,08% (CI exige 85%). Repo local: 451 pasan. `git grep -i barletta` sin coincidencias en ese momento (desde la ronda 6 aparece solo el usuario de GitHub en el README, por decisión del autor); todos los commits con `Joaco` + noreply.
+- Pendiente del autor: hacer push, deploy (opcional, `docs/DEPLOY.md`), completar `TODO(Joaco)` del README, titular de `LICENSE` (opcional), borrar el bundle de backup de la historia vieja.
+
+## Ronda 6 — renombre a BlueHex y código legacy
+
+- Paquete → `bluehex` (`src/bluehex/`, `pyproject.toml`, imports, comando `bluehex`), clase principal → `BlueHexAgent`, título "BlueHex" en API, página web y README, variables `BLUEHEX_*`, Dockerfile, docker-compose, CI y docs. Captura `docs/screenshot.png` regenerada. El nombre viejo no aparece en ningún archivo (solo en el historial y en la etiqueta grabada en `results/core_10k`, ver `results/README.md`).
+- `legacy/agent.py`: el original byte por byte, solo con la clase renombrada a `LegacyBlueHexAgent`. Los tests de equivalencia lo usan y ya no se saltean.
+- README: el usuario de GitHub (`joaquinbarletta`) reemplaza el placeholder en el badge de CI y en el `git clone`.
+- Rama renombrada `master` → `main`. **Sin push.**

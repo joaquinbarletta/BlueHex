@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from hexai import cli
-from hexai.board import empty_board
+from bluehex import cli
+from bluehex.board import empty_board
 
 
 def test_coord_roundtrip() -> None:

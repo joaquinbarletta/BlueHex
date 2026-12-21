@@ -187,9 +187,9 @@ def test_migrations_create_schema(tmp_path) -> None:
 
 def test_settings_from_env(monkeypatch) -> None:
     monkeypatch.setenv("DATABASE_URL", "postgres://u:p@h:5432/db")
-    monkeypatch.setenv("HEXAI_MAX_ITERATIONS", "77")
-    monkeypatch.setenv("HEXAI_RUN_MIGRATIONS", "false")
-    monkeypatch.setenv("HEXAI_CORS_ORIGINS", "https://a.dev, https://b.dev")
+    monkeypatch.setenv("BLUEHEX_MAX_ITERATIONS", "77")
+    monkeypatch.setenv("BLUEHEX_RUN_MIGRATIONS", "false")
+    monkeypatch.setenv("BLUEHEX_CORS_ORIGINS", "https://a.dev, https://b.dev")
     s = Settings.from_env()
     assert s.database_url == "postgresql+psycopg://u:p@h:5432/db"
     assert s.max_iterations == 77 and s.run_migrations is False

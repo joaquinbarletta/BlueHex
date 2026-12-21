@@ -1,7 +1,7 @@
 import math
 
-from hexai.board import empty_board
-from hexai.heuristics import dijkstra, dijkstra_score
+from bluehex.board import empty_board
+from bluehex.heuristics import dijkstra, dijkstra_score
 
 
 def test_dijkstra_empty_board_needs_size_stones() -> None:

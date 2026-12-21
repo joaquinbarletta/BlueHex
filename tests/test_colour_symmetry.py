@@ -11,15 +11,15 @@ from __future__ import annotations
 
 import pytest
 
-from hexai.agent import AgentConfig, HexAgent
-from hexai.baselines import PureMCTSAgent
-from hexai.board import transpose_action
-from hexai.game import play_game
+from bluehex.agent import AgentConfig, BlueHexAgent
+from bluehex.baselines import PureMCTSAgent
+from bluehex.board import transpose_action
+from bluehex.game import play_game
 
 
 def _pair(kind: str, seed: int, **cfg):
     config = {"max_iterations": 150, "time_budget": None, **cfg}
-    cls = PureMCTSAgent if kind == "pure" else HexAgent
+    cls = PureMCTSAgent if kind == "pure" else BlueHexAgent
     return cls(AgentConfig(seed=seed, **config)), cls(AgentConfig(seed=seed + 1, **config))
 
 

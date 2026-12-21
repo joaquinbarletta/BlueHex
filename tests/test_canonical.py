@@ -5,16 +5,16 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from hexai.agent import AgentConfig, HexAgent
-from hexai.board import (
+from bluehex.agent import AgentConfig, BlueHexAgent
+from bluehex.board import (
     HEX_DIRS,
     candidate_actions,
     canonicalize,
     empty_board,
     transpose_action,
 )
-from hexai.heuristics import dijkstra_score
-from hexai.union_find import winner
+from bluehex.heuristics import dijkstra_score
+from bluehex.union_find import winner
 
 from .conftest import random_position
 
@@ -67,8 +67,8 @@ def test_select_move_as_minus_one_equals_canonical_plus_one(seed: int) -> None:
     if winner(board):
         pytest.skip("generated position already decided")
     cfg = AgentConfig(seed=seed, max_iterations=200, time_budget=None)
-    move_neg = HexAgent(cfg).select_move(board, -1)
-    move_canon = HexAgent(cfg).select_move(canonicalize(board, -1), 1)
+    move_neg = BlueHexAgent(cfg).select_move(board, -1)
+    move_canon = BlueHexAgent(cfg).select_move(canonicalize(board, -1), 1)
     assert move_neg == transpose_action(move_canon, size)
 
 
@@ -77,7 +77,7 @@ def test_minus_one_wins_top_bottom_in_one() -> None:
     for r in (0, 1, 3):
         board[r][2] = -1
     board[0][0] = board[1][0] = board[3][0] = 1
-    agent = HexAgent(AgentConfig(seed=0, max_iterations=50, time_budget=None))
+    agent = BlueHexAgent(AgentConfig(seed=0, max_iterations=50, time_budget=None))
     result = agent.search(board, -1)
     assert (result.row, result.col) == (2, 2)
     assert result.source == "win"
@@ -94,18 +94,18 @@ def test_minus_one_wins_top_bottom_in_one() -> None:
     ],
 )
 def test_invalid_boards_are_rejected(board, message: str) -> None:
-    agent = HexAgent(AgentConfig(max_iterations=10, time_budget=None))
+    agent = BlueHexAgent(AgentConfig(max_iterations=10, time_budget=None))
     with pytest.raises(ValueError, match=message):
         agent.select_move(board, 1)
 
 
 def test_invalid_player_is_rejected() -> None:
     with pytest.raises(ValueError, match="player"):
-        HexAgent(AgentConfig(max_iterations=10)).select_move(empty_board(3), 2)
+        BlueHexAgent(AgentConfig(max_iterations=10)).select_move(empty_board(3), 2)
 
 
 def test_accepts_numpy_board() -> None:
-    agent = HexAgent(AgentConfig(seed=1, max_iterations=50, time_budget=None))
+    agent = BlueHexAgent(AgentConfig(seed=1, max_iterations=50, time_budget=None))
     assert agent.select_move(np.zeros((5, 5), dtype=np.int8), 1) == 12
 
 
@@ -119,7 +119,7 @@ def test_config_validation() -> None:
 def test_fixed_ordering_expands_best_root_candidate_first() -> None:
     """With 'fixed' and a single iteration, the only root child is the top Dijkstra move."""
     board = random_position(7, 6, seed=11)
-    agent = HexAgent(AgentConfig(seed=0, max_iterations=1, time_budget=None, use_tactics=False))
+    agent = BlueHexAgent(AgentConfig(seed=0, max_iterations=1, time_budget=None, use_tactics=False))
     move = agent.select_move(board, 1)
     cands = candidate_actions(board, 1)
     best = sorted(cands, key=lambda a: dijkstra_score(board, a, 7))[-1]

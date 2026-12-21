@@ -1,4 +1,4 @@
-"""Command-line interface: ``hexai play`` and ``hexai bench``."""
+"""Command-line interface: ``bluehex play`` and ``bluehex bench``."""
 
 from __future__ import annotations
 
@@ -9,9 +9,9 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from hexai.agent import AgentConfig, HexAgent
-from hexai.board import Board
-from hexai.game import HexGame, IllegalMoveError
+from bluehex.agent import AgentConfig, BlueHexAgent
+from bluehex.board import Board
+from bluehex.game import HexGame, IllegalMoveError
 
 COLORS = {"red": 1, "blue": -1}
 GLYPHS = {1: "R", -1: "B", 0: "."}
@@ -65,7 +65,7 @@ def play(
     """Interactive game in the terminal. Returns the winner (``1`` red, ``-1`` blue)."""
     input_fn = input_fn or input
     human = COLORS[human_color]
-    agent = HexAgent(AgentConfig(time_budget=time_budget, seed=seed))
+    agent = BlueHexAgent(AgentConfig(time_budget=time_budget, seed=seed))
     game = HexGame(size, first_player=COLORS[first])
     output("Red (R) connects LEFT-RIGHT, Blue (B) connects TOP-BOTTOM.")
     output(f"You are {human_color}. Enter moves like 'c4'; 'q' quits. Last move in lowercase.\n")
@@ -107,11 +107,11 @@ def _bench_script() -> Path:
     for path in candidates:
         if path.exists():
             return path
-    raise SystemExit("benchmarks/run_all.py not found: run `hexai bench` from the repo root")
+    raise SystemExit("benchmarks/run_all.py not found: run `bluehex bench` from the repo root")
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="hexai", description="Hex agent (MCTS + RAVE)")
+    parser = argparse.ArgumentParser(prog="bluehex", description="Hex agent (MCTS + RAVE)")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("play", help="play against the agent in the terminal")

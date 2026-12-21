@@ -36,7 +36,7 @@ class Settings:
         run_migrations: apply Alembic migrations at startup.
     """
 
-    database_url: str = "sqlite:///./hexai.db"
+    database_url: str = "sqlite:///./bluehex.db"
     max_time_budget: float = 5.0
     default_time_budget: float = 1.0
     max_iterations: int | None = None
@@ -46,15 +46,15 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> Settings:
-        """Build settings from ``DATABASE_URL`` and ``HEXAI_*`` variables."""
-        iters = os.environ.get("HEXAI_MAX_ITERATIONS")
-        origins = os.environ.get("HEXAI_CORS_ORIGINS", "")
+        """Build settings from ``DATABASE_URL`` and ``BLUEHEX_*`` variables."""
+        iters = os.environ.get("BLUEHEX_MAX_ITERATIONS")
+        origins = os.environ.get("BLUEHEX_CORS_ORIGINS", "")
         return cls(
             database_url=normalize_db_url(os.environ.get("DATABASE_URL", cls.database_url)),
-            max_time_budget=_env_float("HEXAI_MAX_TIME_BUDGET", cls.max_time_budget),
-            default_time_budget=_env_float("HEXAI_DEFAULT_TIME_BUDGET", cls.default_time_budget),
+            max_time_budget=_env_float("BLUEHEX_MAX_TIME_BUDGET", cls.max_time_budget),
+            default_time_budget=_env_float("BLUEHEX_DEFAULT_TIME_BUDGET", cls.default_time_budget),
             max_iterations=int(iters) if iters else None,
-            executor=os.environ.get("HEXAI_EXECUTOR", cls.executor),
-            run_migrations=_env_bool("HEXAI_RUN_MIGRATIONS", cls.run_migrations),
+            executor=os.environ.get("BLUEHEX_EXECUTOR", cls.executor),
+            run_migrations=_env_bool("BLUEHEX_RUN_MIGRATIONS", cls.run_migrations),
             cors_origins=[o.strip() for o in origins.split(",") if o.strip()],
         )

@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from hexai.agent import AgentConfig, HexAgent
+from bluehex.agent import AgentConfig, BlueHexAgent
 
 from .conftest import load_original, random_position
 
@@ -37,11 +37,8 @@ class _FakeTime:
 
 
 def _original_agent(module):
-    """The original agent class, found by its interface (its name is not hard-coded)."""
-    for obj in vars(module).values():
-        if isinstance(obj, type) and hasattr(obj, "action") and hasattr(obj, "childUCB1"):
-            return obj()
-    raise LookupError("agent class not found in the original module")
+    """A fresh instance of the original agent class."""
+    return module.LegacyBlueHexAgent()
 
 
 def _original_move(module, board, seed: int) -> int:
@@ -55,7 +52,7 @@ def test_same_moves_as_original(size: int, stones: int, seed: int) -> None:
     module = load_original()
     board = random_position(size, stones, seed=1000 * size + 10 * stones + seed)
     expected = _original_move(module, board, seed)
-    agent = HexAgent(
+    agent = BlueHexAgent(
         AgentConfig(
             seed=seed, max_iterations=ITERATIONS, time_budget=None, dijkstra_ordering="legacy"
         )

@@ -6,8 +6,8 @@ import time
 from dataclasses import dataclass, field
 from typing import Protocol
 
-from hexai.board import Board, empty_board
-from hexai.union_find import UnionFind, apply_move, build_uf
+from bluehex.board import Board, empty_board
+from bluehex.union_find import UnionFind, apply_move, build_uf
 
 
 class IllegalMoveError(ValueError):

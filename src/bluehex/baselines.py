@@ -5,8 +5,8 @@ from __future__ import annotations
 import random
 from dataclasses import replace
 
-from hexai.agent import AgentConfig, HexAgent
-from hexai.board import Board, empty_cells
+from bluehex.agent import AgentConfig, BlueHexAgent
+from bluehex.board import Board, empty_cells
 
 
 class RandomAgent:
@@ -34,11 +34,11 @@ class RandomAgent:
         return self.rng.choice(cells)
 
 
-class PureMCTSAgent(HexAgent):
+class PureMCTSAgent(BlueHexAgent):
     """Plain MCTS with UCB1: no RAVE, no tactics, no Dijkstra ordering.
 
     It keeps the same candidate filter and Union-Find rollouts, so differences
-    against :class:`HexAgent` isolate RAVE, tactics and ordering.
+    against :class:`BlueHexAgent` isolate RAVE, tactics and ordering.
     """
 
     name = "pure-mcts"

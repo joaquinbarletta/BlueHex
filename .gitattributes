@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.png binary
+# The original agent is versioned byte for byte (CRLF included); only its class name changed.
+legacy/agent.py -text

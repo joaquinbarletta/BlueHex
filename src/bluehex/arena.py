@@ -8,11 +8,11 @@ from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-from hexai.agent import AgentConfig, HexAgent
-from hexai.baselines import PureMCTSAgent, RandomAgent
-from hexai.game import GameRecord, Player, play_game
+from bluehex.agent import AgentConfig, BlueHexAgent
+from bluehex.baselines import PureMCTSAgent, RandomAgent
+from bluehex.game import GameRecord, Player, play_game
 
-AGENT_KINDS = ("hexai", "pure-mcts", "random")
+AGENT_KINDS = ("bluehex", "pure-mcts", "random")
 
 
 @dataclass(frozen=True)
@@ -20,7 +20,7 @@ class AgentSpec:
     """Picklable recipe for an agent: ``kind`` plus :class:`AgentConfig` overrides."""
 
     label: str
-    kind: str = "hexai"
+    kind: str = "bluehex"
     config: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -32,7 +32,7 @@ class AgentSpec:
         if self.kind == "random":
             return RandomAgent(seed)
         cfg = AgentConfig(**{**self.config, "seed": seed})
-        return PureMCTSAgent(cfg) if self.kind == "pure-mcts" else HexAgent(cfg)
+        return PureMCTSAgent(cfg) if self.kind == "pure-mcts" else BlueHexAgent(cfg)
 
 
 @dataclass(frozen=True)

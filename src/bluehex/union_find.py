@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from hexai.board import HEX_DIRS, Board
+from bluehex.board import HEX_DIRS, Board
 
 
 class UnionFind:

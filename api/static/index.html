@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HexAI — play Hex against MCTS + RAVE</title>
+<title>BlueHex — play Hex against MCTS + RAVE</title>
 <style>
   :root {
     --bg: #faf8f4; --panel: #ffffff; --ink: #1d1d1f; --ink-2: #5f5f66; --line: #e4e0d8;
@@ -59,7 +59,7 @@
 <body>
 <main>
   <header>
-    <h1>HexAI</h1>
+    <h1>BlueHex</h1>
     <p>Play Hex against an MCTS + RAVE agent · <a href="/docs">API docs</a></p>
   </header>
   <div class="layout">
@@ -234,7 +234,7 @@
         first_player: Number($("first").value),
         agent_time_budget: Number(think.value),
       });
-      localStorage.setItem("hexai-game", state.id);
+      localStorage.setItem("bluehex-game", state.id);
       setBusy(false); draw(); describe();
     } catch (err) { setBusy(false); draw(); fail(err); }
   }
@@ -251,9 +251,9 @@
   $("size").addEventListener("change", () => { if (!state) draw(); });
 
   (async () => {
-    const saved = new URLSearchParams(location.search).get("game") || localStorage.getItem("hexai-game");
+    const saved = new URLSearchParams(location.search).get("game") || localStorage.getItem("bluehex-game");
     if (saved) {
-      try { state = await api(`/v1/games/${saved}`); } catch { localStorage.removeItem("hexai-game"); }
+      try { state = await api(`/v1/games/${saved}`); } catch { localStorage.removeItem("bluehex-game"); }
     }
     draw(); describe();
   })();

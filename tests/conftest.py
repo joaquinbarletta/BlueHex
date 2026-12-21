@@ -7,19 +7,15 @@ import random
 from pathlib import Path
 from types import ModuleType
 
-import pytest
+from bluehex.board import Board, empty_board
+from bluehex.union_find import winner
 
-from hexai.board import Board, empty_board
-from hexai.union_find import winner
-
-ORIGINAL_PATH = Path(__file__).resolve().parents[1] / "original" / "hex_agent.py"
+LEGACY_PATH = Path(__file__).resolve().parents[1] / "legacy" / "agent.py"
 
 
 def load_original() -> ModuleType:
-    """Import the original (private, untracked) agent, or skip the test."""
-    if not ORIGINAL_PATH.exists():
-        pytest.skip("original/hex_agent.py not available (not part of the repo)")
-    spec = importlib.util.spec_from_file_location("original_hex_agent", ORIGINAL_PATH)
+    """Import the original agent, versioned unchanged (except the class name) in legacy/."""
+    spec = importlib.util.spec_from_file_location("legacy_agent", LEGACY_PATH)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

@@ -17,7 +17,7 @@ writes a CSV (summary), a Markdown table, a PNG (where useful), a per-game CSV
 | `swap/` | full vs. mirror / no RAVE / pure MCTS, swap off and on, 7×7 and 9×9 | 1,000 iterations/move | `... --only swap --swap-sizes 7 9 --iterations 1000 --games 200 --out results/swap` |
 | `cexplore_1k/` | full at C ∈ {0.3, 0.5, 1.0, 1.4}, RAVE on/off, vs. pure MCTS (C = 1.0), 200 games | 1,000 iterations/move | `... --only cexplore --iterations 1000 --games 200 --out results/cexplore_1k` |
 | `cexplore_10k/` | same sweep, **exploratory** (100 games per cell) | 10,000 iterations/move | `... --only cexplore --iterations 10000 --games 100 --out results/cexplore_10k` |
-| `core_10k/` | HexAgent with RAVE, tactics and ordering off vs. `PureMCTSAgent` (should be ~50%) | 10,000 iterations/move | `... --only core --iterations 10000 --games 200 --out results/core_10k` |
+| `core_10k/` | BlueHexAgent with RAVE, tactics and ordering off vs. `PureMCTSAgent` (should be ~50%) | 10,000 iterations/move | `... --only core --iterations 10000 --games 200 --out results/core_10k` |
 | `addone_10k/` | pure MCTS + RAVE / + tactics / + ordering (`fixed`), each vs. pure MCTS | 10,000 iterations/move | `... --only addone --iterations 10000 --games 200 --out results/addone_10k` |
 | `tactics_split_10k/` | pure MCTS + `save_bridge` only / + win-block-in-1 only, each vs. pure MCTS (run because pure + tactics scored below 50%) | 10,000 iterations/move | `... --only tactics_split --iterations 10000 --games 200 --out results/tactics_split_10k` |
 | `nobridge_10k/` | full agent with `tactic_save_bridge=False` vs. pure MCTS (ran on battery; meta records start and end) | 10,000 iterations/move | `... --only nobridge --iterations 10000 --games 200 --out results/nobridge_10k` |
@@ -56,3 +56,6 @@ Machine: Windows 11 laptop, 16 logical CPUs, Python 3.11.2.
   difference".
 - 95% confidence intervals are Wilson score intervals over games. Each matchup is
   balanced across colour × who-moves-first.
+- The project and its main class were renamed (now BlueHex and `BlueHexAgent`) after
+  these runs. Recorded files are not rewritten, so `core_10k` still uses the old class
+  name in its agent label.

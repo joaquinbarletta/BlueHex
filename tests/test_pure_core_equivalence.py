@@ -1,4 +1,4 @@
-"""PureMCTSAgent must be exactly HexAgent with RAVE, tactics and ordering switched off.
+"""PureMCTSAgent must be exactly BlueHexAgent with RAVE, tactics and ordering switched off.
 
 Same seed, same iteration budget, same position -> same move, same statistics.
 """
@@ -9,10 +9,10 @@ import random
 
 import pytest
 
-from hexai.agent import AgentConfig, HexAgent
-from hexai.baselines import PureMCTSAgent
-from hexai.game import play_game
-from hexai.union_find import winner
+from bluehex.agent import AgentConfig, BlueHexAgent
+from bluehex.baselines import PureMCTSAgent
+from bluehex.game import play_game
+from bluehex.union_find import winner
 
 STRIPPED = {"use_rave": False, "use_tactics": False, "dijkstra_ordering": "off"}
 
@@ -41,7 +41,7 @@ def test_same_move_and_statistics(size: int, filtering: bool) -> None:
     for i, (board, player) in enumerate(_positions(size, 12, seed=size)):
         cfg = {"max_iterations": 400, "time_budget": None, "seed": 100 + i}
         cfg["use_candidate_filtering"] = filtering
-        stripped = HexAgent(AgentConfig(**cfg, **STRIPPED)).search(board, player)
+        stripped = BlueHexAgent(AgentConfig(**cfg, **STRIPPED)).search(board, player)
         pure = PureMCTSAgent(AgentConfig(**cfg)).search(board, player)
         assert (stripped.action, stripped.iterations, stripped.best_visits, stripped.value) == (
             pure.action,
@@ -64,8 +64,8 @@ def test_pure_ignores_the_flags_it_switches_off() -> None:
 def test_same_full_game(size: int) -> None:
     cfg = {"max_iterations": 300, "time_budget": None}
     for seed in range(3):
-        a1 = HexAgent(AgentConfig(seed=2 * seed, **cfg, **STRIPPED))
-        b1 = HexAgent(AgentConfig(seed=2 * seed + 1, **cfg, **STRIPPED))
+        a1 = BlueHexAgent(AgentConfig(seed=2 * seed, **cfg, **STRIPPED))
+        b1 = BlueHexAgent(AgentConfig(seed=2 * seed + 1, **cfg, **STRIPPED))
         a2 = PureMCTSAgent(AgentConfig(seed=2 * seed, **cfg))
         b2 = PureMCTSAgent(AgentConfig(seed=2 * seed + 1, **cfg))
         g1 = play_game(a1, b1, size, a_player=1, first_player=1)

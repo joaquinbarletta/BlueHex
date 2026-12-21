@@ -6,19 +6,19 @@ import random
 
 import pytest
 
-from hexai.agent import AgentConfig, HexAgent
-from hexai.board import empty_board, empty_cells
-from hexai.mcts import MCTS, Node
-from hexai.union_find import UnionFind, build_uf, winner
+from bluehex.agent import AgentConfig, BlueHexAgent
+from bluehex.board import empty_board, empty_cells
+from bluehex.mcts import MCTS, Node
+from bluehex.union_find import UnionFind, build_uf, winner
 
 from .conftest import random_position
 
 
-def _agent(**kw) -> HexAgent:
+def _agent(**kw) -> BlueHexAgent:
     kw.setdefault("seed", 0)
     kw.setdefault("max_iterations", 100)
     kw.setdefault("time_budget", None)
-    return HexAgent(AgentConfig(**kw))
+    return BlueHexAgent(AgentConfig(**kw))
 
 
 @pytest.mark.parametrize("player", [1, -1])
@@ -97,7 +97,7 @@ def test_same_seed_same_move_and_reset() -> None:
 
 
 def test_time_budget_is_respected() -> None:
-    agent = HexAgent(AgentConfig(time_budget=0.2, seed=1, use_tactics=False))
+    agent = BlueHexAgent(AgentConfig(time_budget=0.2, seed=1, use_tactics=False))
     result = agent.search(random_position(7, 4, seed=1), 1)
     assert result.iterations > 0
     assert 0.15 < result.elapsed < 1.0

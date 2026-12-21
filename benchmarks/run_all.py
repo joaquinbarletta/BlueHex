@@ -1,4 +1,4 @@
-"""Run the HexAI benchmark suite and write CSV, Markdown and PNG files.
+"""Run the BlueHex benchmark suite and write CSV, Markdown and PNG files.
 
 Examples:
     python benchmarks/run_all.py --quick
@@ -15,7 +15,7 @@ Opt-in (only with --only):
     filter    candidate filtering on/off (full w/o filter vs. pure; pure vs. pure w/o filter).
     swap      key matchups with/without the swap rule on --swap-sizes.
     cexplore  sweep of the exploration constant (--c-values) with RAVE on/off vs. pure MCTS.
-    core      HexAgent with RAVE, tactics and ordering off vs. PureMCTSAgent (expected ~50%).
+    core      BlueHexAgent with RAVE, tactics and ordering off vs. PureMCTSAgent (expected ~50%).
     addone    pure MCTS + RAVE / + tactics / + ordering, each vs. pure MCTS.
     tactics_split  pure MCTS + save_bridge only / + win-block only, each vs. pure MCTS.
     nobridge  full agent with tactic_save_bridge=False vs. pure MCTS.
@@ -39,10 +39,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from uf_rebuild import RebuildUFAgent
 
-from hexai.agent import AgentConfig, HexAgent
-from hexai.arena import AgentSpec, MatchResult, run_match
-from hexai.board import empty_board
-from hexai.union_find import winner
+from bluehex.agent import AgentConfig, BlueHexAgent
+from bluehex.arena import AgentSpec, MatchResult, run_match
+from bluehex.board import empty_board
+from bluehex.union_find import winner
 
 OPT_IN = ("filter", "swap", "cexplore", "core", "addone", "tactics_split", "nobridge")
 TEXT = "#191919"
@@ -187,13 +187,13 @@ def _plt():
 # --------------------------------------------------------------------------- ablation
 def ablation(args: argparse.Namespace, out: Path) -> None:
     budget = {"max_iterations": args.iterations, "time_budget": None}
-    full = AgentSpec("full", "hexai", budget)
+    full = AgentSpec("full", "bluehex", budget)
     opponents = [
-        AgentSpec("full (mirror)", "hexai", budget),
-        AgentSpec("no RAVE", "hexai", {**budget, "use_rave": False}),
-        AgentSpec("no tactics", "hexai", {**budget, "use_tactics": False}),
-        AgentSpec("ordering: legacy", "hexai", {**budget, "dijkstra_ordering": "legacy"}),
-        AgentSpec("ordering: off", "hexai", {**budget, "dijkstra_ordering": "off"}),
+        AgentSpec("full (mirror)", "bluehex", budget),
+        AgentSpec("no RAVE", "bluehex", {**budget, "use_rave": False}),
+        AgentSpec("no tactics", "bluehex", {**budget, "use_tactics": False}),
+        AgentSpec("ordering: legacy", "bluehex", {**budget, "dijkstra_ordering": "legacy"}),
+        AgentSpec("ordering: off", "bluehex", {**budget, "dijkstra_ordering": "off"}),
         AgentSpec("pure MCTS", "pure-mcts", budget),
         AgentSpec("random", "random"),
     ]
@@ -282,7 +282,7 @@ def scaling(args: argparse.Namespace, out: Path) -> None:
         cfg = {"time_budget": budget}
         t = time.perf_counter()
         res = run_match(
-            AgentSpec(f"full@{budget}s", "hexai", cfg),
+            AgentSpec(f"full@{budget}s", "bluehex", cfg),
             AgentSpec(f"pure@{budget}s", "pure-mcts", cfg),
             args.scaling_games,
             args.size,
@@ -384,7 +384,7 @@ def perf(args: argparse.Namespace, out: Path) -> None:
     rows = []
     for size in args.perf_sizes:
         positions = _perf_positions(size, args.perf_positions, args.seed + size)
-        for variant, cls in (("incremental", HexAgent), ("rebuild", RebuildUFAgent)):
+        for variant, cls in (("incremental", BlueHexAgent), ("rebuild", RebuildUFAgent)):
             rates = []
             for k, board in enumerate(positions):
                 cfg = AgentConfig(time_budget=args.perf_time, use_tactics=False, seed=k)
@@ -462,7 +462,7 @@ def throughput(args: argparse.Namespace, out: Path) -> None:
     Explains the scaling benchmark: at equal *time*, a slower agent gets fewer
     iterations per move.
     """
-    from hexai.baselines import PureMCTSAgent
+    from bluehex.baselines import PureMCTSAgent
 
     t0 = time.perf_counter()
     rows = []
@@ -470,11 +470,13 @@ def throughput(args: argparse.Namespace, out: Path) -> None:
     variants = (
         (
             "full agent",
-            lambda k: HexAgent(AgentConfig(time_budget=args.perf_time, seed=k, use_tactics=False)),
+            lambda k: BlueHexAgent(
+                AgentConfig(time_budget=args.perf_time, seed=k, use_tactics=False)
+            ),
         ),
         (
             "full agent without RAVE",
-            lambda k: HexAgent(
+            lambda k: BlueHexAgent(
                 AgentConfig(time_budget=args.perf_time, seed=k, use_tactics=False, use_rave=False)
             ),
         ),
@@ -588,7 +590,7 @@ def filter_suite(args: argparse.Namespace, out: Path) -> None:
     b = _budget(args)
     nofilter = {"use_candidate_filtering": False}
     jobs = [
-        {"a": AgentSpec("full, no filter", "hexai", {**b, **nofilter}),
+        {"a": AgentSpec("full, no filter", "bluehex", {**b, **nofilter}),
          "b": AgentSpec("pure MCTS", "pure-mcts", b)},
         {"a": AgentSpec("pure MCTS (filter)", "pure-mcts", b),
          "b": AgentSpec("pure MCTS, no filter", "pure-mcts", {**b, **nofilter})},
@@ -600,12 +602,12 @@ def filter_suite(args: argparse.Namespace, out: Path) -> None:
 
 
 def core_suite(args: argparse.Namespace, out: Path) -> None:
-    """HexAgent with RAVE, tactics and ordering off vs. PureMCTSAgent (expected: ~50%)."""
+    """BlueHexAgent with RAVE, tactics and ordering off vs. PureMCTSAgent (expected: ~50%)."""
     b = _budget(args)
     stripped = {**b, "use_rave": False, "use_tactics": False, "dijkstra_ordering": "off"}
     jobs = [
         {
-            "a": AgentSpec("HexAgent, RAVE/tactics/ordering off", "hexai", stripped),
+            "a": AgentSpec("BlueHexAgent, RAVE/tactics/ordering off", "bluehex", stripped),
             "b": AgentSpec("pure MCTS", "pure-mcts", b),
             "size": args.size,
             "swap": False,
@@ -614,7 +616,7 @@ def core_suite(args: argparse.Namespace, out: Path) -> None:
     _matchups("core", f"Core equivalence ({args.iterations} iterations/move)", jobs, args, out)
 
 
-# Pure MCTS settings in HexAgent form: RAVE, tactics and ordering off.
+# Pure MCTS settings in BlueHexAgent form: RAVE, tactics and ordering off.
 _PURE = {"use_rave": False, "use_tactics": False, "dijkstra_ordering": "off"}
 
 
@@ -628,7 +630,7 @@ def addone_suite(args: argparse.Namespace, out: Path) -> None:
     ]
     ref = AgentSpec("pure MCTS", "pure-mcts", b)
     jobs = [
-        {"a": AgentSpec(label, "hexai", {**b, **_PURE, **extra}), "b": ref,
+        {"a": AgentSpec(label, "bluehex", {**b, **_PURE, **extra}), "b": ref,
          "size": args.size, "swap": False}
         for label, extra in adds
     ]  # fmt: skip
@@ -646,7 +648,7 @@ def tactics_split_suite(args: argparse.Namespace, out: Path) -> None:
     ]
     ref = AgentSpec("pure MCTS", "pure-mcts", b)
     jobs = [
-        {"a": AgentSpec(label, "hexai", {**b, **extra}), "b": ref,
+        {"a": AgentSpec(label, "bluehex", {**b, **extra}), "b": ref,
          "size": args.size, "swap": False}
         for label, extra in adds
     ]  # fmt: skip
@@ -659,7 +661,7 @@ def nobridge_suite(args: argparse.Namespace, out: Path) -> None:
     b = _budget(args)
     jobs = [
         {
-            "a": AgentSpec("full, no save_bridge", "hexai", {**b, "tactic_save_bridge": False}),
+            "a": AgentSpec("full, no save_bridge", "bluehex", {**b, "tactic_save_bridge": False}),
             "b": AgentSpec("pure MCTS", "pure-mcts", b),
             "size": args.size,
             "swap": False,
@@ -672,10 +674,10 @@ def nobridge_suite(args: argparse.Namespace, out: Path) -> None:
 def swap_suite(args: argparse.Namespace, out: Path) -> None:
     """Key matchups with and without the swap rule, on several board sizes."""
     b = _budget(args)
-    full = AgentSpec("full", "hexai", b)
+    full = AgentSpec("full", "bluehex", b)
     opponents = [
-        AgentSpec("full (mirror)", "hexai", b),
-        AgentSpec("no RAVE", "hexai", {**b, "use_rave": False}),
+        AgentSpec("full (mirror)", "bluehex", b),
+        AgentSpec("no RAVE", "bluehex", {**b, "use_rave": False}),
         AgentSpec("pure MCTS", "pure-mcts", b),
     ]
     jobs = [
@@ -692,7 +694,7 @@ def cexplore_suite(args: argparse.Namespace, out: Path) -> None:
     b = _budget(args)
     ref = AgentSpec("pure MCTS (C=1.0)", "pure-mcts", b)
     jobs = [
-        {"a": AgentSpec(f"full, C={c}, RAVE {'on' if rave else 'off'}", "hexai",
+        {"a": AgentSpec(f"full, C={c}, RAVE {'on' if rave else 'off'}", "bluehex",
                         {**b, "c_explore": c, "use_rave": rave}),
          "b": ref, "size": args.size, "swap": False, "c": c, "rave": rave}
         for rave in (True, False)

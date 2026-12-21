@@ -1,4 +1,4 @@
-# Deploying HexAI to Google Cloud Run
+# Deploying BlueHex to Google Cloud Run
 
 This guide deploys the API container to **Cloud Run**, with the image stored in
 **Artifact Registry** and a managed **Postgres** database: either **Neon** (option A,
@@ -15,8 +15,8 @@ free tier, simplest) or **Cloud SQL** (option B, everything inside GCP).
 ```bash
 export PROJECT_ID="your-project-id"
 export REGION="southamerica-east1"          # São Paulo; or us-central1, europe-west1, ...
-export REPO="hexai"
-export SERVICE="hexai"
+export REPO="bluehex"
+export SERVICE="bluehex"
 export TAG="v0.1.0"
 export IMAGE="$REGION-docker.pkg.dev/$PROJECT_ID/$REPO/api:$TAG"
 
@@ -42,7 +42,7 @@ gcloud services enable sqladmin.googleapis.com
 gcloud artifacts repositories create "$REPO" \
   --repository-format=docker \
   --location="$REGION" \
-  --description="HexAI images"
+  --description="BlueHex images"
 ```
 
 ## 3. Build and push the image
@@ -76,13 +76,13 @@ rewritten to the `postgresql+psycopg://` driver automatically. Keep the URL in
 
 ```bash
 printf '%s' 'postgresql://USER:PASSWORD@HOST/neondb?sslmode=require' | \
-  gcloud secrets create hexai-database-url --data-file=-
+  gcloud secrets create bluehex-database-url --data-file=-
 ```
 
 ### Option B: Cloud SQL for PostgreSQL
 
 ```bash
-export SQL_INSTANCE="hexai-pg"
+export SQL_INSTANCE="bluehex-pg"
 export DB_PASSWORD="$(openssl rand -base64 24)"
 
 gcloud sql instances create "$SQL_INSTANCE" \
@@ -90,13 +90,13 @@ gcloud sql instances create "$SQL_INSTANCE" \
   --edition=ENTERPRISE --tier=db-f1-micro \
   --region="$REGION" \
   --storage-size=10GB
-gcloud sql databases create hexai --instance="$SQL_INSTANCE"
-gcloud sql users create hexai --instance="$SQL_INSTANCE" --password="$DB_PASSWORD"
+gcloud sql databases create bluehex --instance="$SQL_INSTANCE"
+gcloud sql users create bluehex --instance="$SQL_INSTANCE" --password="$DB_PASSWORD"
 
 export INSTANCE_CONN="$PROJECT_ID:$REGION:$SQL_INSTANCE"
 # Cloud Run reaches Cloud SQL through a Unix socket mounted at /cloudsql/<connection name>.
-printf '%s' "postgresql+psycopg://hexai:$DB_PASSWORD@/hexai?host=/cloudsql/$INSTANCE_CONN" | \
-  gcloud secrets create hexai-database-url --data-file=-
+printf '%s' "postgresql+psycopg://bluehex:$DB_PASSWORD@/bluehex?host=/cloudsql/$INSTANCE_CONN" | \
+  gcloud secrets create bluehex-database-url --data-file=-
 ```
 
 When deploying (step 6), add `--add-cloudsql-instances "$INSTANCE_CONN"`. The runtime
@@ -110,7 +110,7 @@ Cloud Run uses the Compute Engine default service account unless you set another
 export PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')"
 export RUN_SA="$PROJECT_NUMBER-compute@developer.gserviceaccount.com"
 
-gcloud secrets add-iam-policy-binding hexai-database-url \
+gcloud secrets add-iam-policy-binding bluehex-database-url \
   --member="serviceAccount:$RUN_SA" --role="roles/secretmanager.secretAccessor"
 # Option B only:
 gcloud projects add-iam-policy-binding "$PROJECT_ID" \
@@ -124,21 +124,21 @@ instance, but with several instances starting at once they would race. The safer
 is a one-off **Cloud Run job**, with startup migrations turned off on the service:
 
 ```bash
-gcloud run jobs create hexai-migrate \
+gcloud run jobs create bluehex-migrate \
   --image="$IMAGE" \
   --command=alembic --args=upgrade,head \
-  --set-secrets=DATABASE_URL=hexai-database-url:latest \
+  --set-secrets=DATABASE_URL=bluehex-database-url:latest \
   --max-retries=1
   # Option B: add  --set-cloudsql-instances="$INSTANCE_CONN"
 
-gcloud run jobs execute hexai-migrate --wait
+gcloud run jobs execute bluehex-migrate --wait
 ```
 
-For later releases: `gcloud run jobs update hexai-migrate --image="$IMAGE"`, then execute it again.
+For later releases: `gcloud run jobs update bluehex-migrate --image="$IMAGE"`, then execute it again.
 
 ## 6. Deploy the service
 
-The search is **CPU-bound**: each move uses one core for up to `HEXAI_MAX_TIME_BUDGET`
+The search is **CPU-bound**: each move uses one core for up to `BLUEHEX_MAX_TIME_BUDGET`
 seconds. Keep per-instance concurrency low and let Cloud Run add instances instead.
 
 ```bash
@@ -150,19 +150,19 @@ gcloud run deploy "$SERVICE" \
   --concurrency=4 \
   --min-instances=0 --max-instances=3 \
   --timeout=60 \
-  --set-env-vars=HEXAI_MAX_TIME_BUDGET=5,HEXAI_DEFAULT_TIME_BUDGET=1,HEXAI_RUN_MIGRATIONS=false \
-  --set-secrets=DATABASE_URL=hexai-database-url:latest
+  --set-env-vars=BLUEHEX_MAX_TIME_BUDGET=5,BLUEHEX_DEFAULT_TIME_BUDGET=1,BLUEHEX_RUN_MIGRATIONS=false \
+  --set-secrets=DATABASE_URL=bluehex-database-url:latest
   # Option B: add  --add-cloudsql-instances="$INSTANCE_CONN"
 ```
 
 Notes:
 
 - Cloud Run injects `PORT`, and the image's `CMD` already listens on `$PORT`.
-- With `--cpu=2` you can set `HEXAI_EXECUTOR=process`, so two searches run truly in
+- With `--cpu=2` you can set `BLUEHEX_EXECUTOR=process`, so two searches run truly in
   parallel (threads share the GIL).
 - `--max-instances` caps the cost if the public endpoint gets hammered. Lower
-  `HEXAI_MAX_TIME_BUDGET` to make each request cheaper.
-- `HEXAI_CORS_ORIGINS=https://your-frontend.example` is only needed for a frontend on
+  `BLUEHEX_MAX_TIME_BUDGET` to make each request cheaper.
+- `BLUEHEX_CORS_ORIGINS=https://your-frontend.example` is only needed for a frontend on
   another domain; the built-in board at `/` is same-origin.
 
 ## 7. Verify
@@ -193,8 +193,8 @@ gcloud run services update-traffic "$SERVICE" --to-revisions=REVISION_NAME=100
 
 ```bash
 gcloud run services delete "$SERVICE"
-gcloud run jobs delete hexai-migrate
-gcloud secrets delete hexai-database-url
+gcloud run jobs delete bluehex-migrate
+gcloud secrets delete bluehex-database-url
 gcloud artifacts repositories delete "$REPO" --location="$REGION"
 gcloud sql instances delete "$SQL_INSTANCE"     # option B
 ```

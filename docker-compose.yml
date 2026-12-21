@@ -4,13 +4,13 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: hexai
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hexai-local-only}
-      POSTGRES_DB: hexai
+      POSTGRES_USER: bluehex
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bluehex-local-only}
+      POSTGRES_DB: bluehex
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U hexai -d hexai"]
+      test: ["CMD-SHELL", "pg_isready -U bluehex -d bluehex"]
       interval: 2s
       timeout: 3s
       retries: 30
@@ -18,9 +18,9 @@ services:
   api:
     build: .
     environment:
-      DATABASE_URL: postgresql+psycopg://hexai:${POSTGRES_PASSWORD:-hexai-local-only}@db:5432/hexai
+      DATABASE_URL: postgresql+psycopg://bluehex:${POSTGRES_PASSWORD:-bluehex-local-only}@db:5432/bluehex
       PORT: "8080"
-      HEXAI_EXECUTOR: ${HEXAI_EXECUTOR:-thread}
+      BLUEHEX_EXECUTOR: ${BLUEHEX_EXECUTOR:-thread}
     ports:
       - "8000:8080"
     depends_on:

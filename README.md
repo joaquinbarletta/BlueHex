@@ -1,6 +1,6 @@
-# HexAI
+# BlueHex
 
-[![CI](https://github.com/OWNER/hexai/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/hexai/actions/workflows/ci.yml)
+[![CI](https://github.com/joaquinbarletta/bluehex/actions/workflows/ci.yml/badge.svg)](https://github.com/joaquinbarletta/bluehex/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
@@ -17,8 +17,8 @@ setup.
   rollouts that check for a win in O(α(n)) per move, and a Dijkstra heuristic.
 - Plays either colour, by mapping the board to a canonical form.
 - 451 tests and 98% coverage. A move-by-move equivalence test against the original
-  implementation guards the refactor. The original file is private, so in a fresh clone
-  those 25 tests are skipped and 426 run.
+  implementation, kept in [`legacy/agent.py`](legacy/agent.py), guards the refactor and
+  runs in CI.
 - Benchmarks with Wilson confidence intervals: ablation over four seeds, scaling with
   thinking time, candidate filtering, the swap rule, an exploration-constant sweep and
   Union-Find throughput. Every number below comes from a run saved in [`results/`](results/).
@@ -30,7 +30,7 @@ setup.
 ## Quickstart
 
 ```bash
-git clone https://github.com/OWNER/hexai.git && cd hexai
+git clone https://github.com/joaquinbarletta/bluehex.git && cd bluehex
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -e ".[api,dev]"
 ```
@@ -38,7 +38,7 @@ pip install -e ".[api,dev]"
 **Play in the terminal**
 
 ```bash
-hexai play --size 7 --time 2 --human-color red
+bluehex play --size 7 --time 2 --human-color red
 ```
 
 A real session, after typing `d4`:
@@ -84,10 +84,10 @@ curl -s -X POST localhost:8000/v1/move -H 'Content-Type: application/json' \
 **Tests and benchmarks**
 
 ```bash
-pytest --cov=hexai --cov=api          # 426 pass, 25 skipped without the original file
+pytest --cov=bluehex --cov=api          # 451 tests
 ruff check . && ruff format --check .
-hexai bench --quick                   # about 30 s smoke run, written to results/quick/
-hexai bench                           # full suite (see results/*_meta.json for exact parameters)
+bluehex bench --quick                   # about 30 s smoke run, written to results/quick/
+bluehex bench                           # full suite (see results/*_meta.json for exact parameters)
 ```
 
 ---
@@ -189,7 +189,7 @@ themselves. Tests check this property, check that winners swap correctly, and ch
 
 `HexGame(size, swap_rule=True)` lets the second player, on their first turn, take over
 the opening stone instead of placing one. The stone is mirrored to `(col, row)` so that
-it serves the swapper's direction, and the opener moves again. `HexAgent.decide_swap`
+it serves the swapper's direction, and the opener moves again. `BlueHexAgent.decide_swap`
 searches the position as it is and the swapped position, and swaps when the swapped one
 looks better. `play_game(..., swap_rule=True)` and `run_match(..., swap_rule=True)` use
 it. The API and the terminal client do not offer it.
@@ -280,7 +280,7 @@ worse than plain MCTS**. Follow-up runs to locate the cause:
 | Is it the tactics? (full vs. no tactics at 10,000) | 49.0% (42.2–55.9%): no significant difference | [`ablation_10k_tactics`](results/ablation_10k_tactics/ablation.md) |
 | Is it the candidate filter? | No. Removing it makes the full agent much weaker (section 4) | [`filter_10k`](results/filter_10k/filter.md) |
 | Is it the bridge-saving tactic? (full without `save_bridge` at 10,000) | 41.0% (34.4–47.9%): still significantly worse than pure MCTS. It hurts pure MCTS (below), but does not explain this gap | [`nobridge_10k`](results/nobridge_10k/nobridge.md) |
-| Is `PureMCTSAgent` a different MCTS? | No. It is `HexAgent` with RAVE, tactics and ordering off: a test checks identical moves and statistics, and the two score 47.5% (40.7–54.4%) against each other at 10,000 iterations, no significant difference | [`core_10k`](results/core_10k/core.md), [`test_pure_core_equivalence.py`](tests/test_pure_core_equivalence.py) |
+| Is `PureMCTSAgent` a different MCTS? | No. It is `BlueHexAgent` with RAVE, tactics and ordering off: a test checks identical moves and statistics, and the two score 47.5% (40.7–54.4%) against each other at 10,000 iterations, no significant difference | [`core_10k`](results/core_10k/core.md), [`test_pure_core_equivalence.py`](tests/test_pure_core_equivalence.py) |
 
 So **RAVE helps a lot when simulations are scarce (the classic RAVE result) and makes no
 significant difference with many simulations.** Removing one component at a time from
@@ -474,11 +474,11 @@ where `status` is `in_progress`, `human_won` or `agent_won`.
 | 409 | Game already over, occupied cell, board that already has a winner, or a concurrent move on the same game |
 
 **Configuration** (environment variables, see [`.env.example`](.env.example)):
-`DATABASE_URL` (default `sqlite:///./hexai.db`; `postgres://…` URLs are accepted),
-`HEXAI_MAX_TIME_BUDGET` (5), `HEXAI_DEFAULT_TIME_BUDGET` (1),
-`HEXAI_MAX_ITERATIONS` (fixed iteration budget, used by the tests),
-`HEXAI_EXECUTOR` (`thread` | `process`), `HEXAI_RUN_MIGRATIONS` (true),
-`HEXAI_CORS_ORIGINS`.
+`DATABASE_URL` (default `sqlite:///./bluehex.db`; `postgres://…` URLs are accepted),
+`BLUEHEX_MAX_TIME_BUDGET` (5), `BLUEHEX_DEFAULT_TIME_BUDGET` (1),
+`BLUEHEX_MAX_ITERATIONS` (fixed iteration budget, used by the tests),
+`BLUEHEX_EXECUTOR` (`thread` | `process`), `BLUEHEX_RUN_MIGRATIONS` (true),
+`BLUEHEX_CORS_ORIGINS`.
 
 Deployment to Google Cloud Run (Artifact Registry + Neon or Cloud SQL):
 [`docs/DEPLOY.md`](docs/DEPLOY.md).
@@ -488,24 +488,31 @@ Deployment to Google Cloud Run (Artifact Registry + Neon or Cloud SQL):
 ## Repository layout and design decisions
 
 ```
-src/hexai/
+src/bluehex/
   board.py        hex geometry, bridge patterns, candidates, canonicalisation, validation
   union_find.py   Union-Find, incremental apply_move, winner detection, win-in-1
   heuristics.py   Dijkstra distance and move score
   mcts.py         Node and MCTS (UCB1 + RAVE), overridable expand/simulate
-  agent.py        HexAgent, AgentConfig, MoveResult
+  agent.py        BlueHexAgent, AgentConfig, MoveResult
   baselines.py    RandomAgent, PureMCTSAgent
   game.py         HexGame engine (optional swap rule), play_game
   arena.py        balanced, parallel matches with Wilson confidence intervals
-  cli.py          `hexai play` / `hexai bench`
+  cli.py          `bluehex play` / `bluehex bench`
 api/              FastAPI app, Pydantic schemas, SQLAlchemy models, game service, web board
 migrations/       Alembic
 benchmarks/       run_all.py (suite), analyze.py (per-game analysis), uf_rebuild.py (slow variant)
 results/          CSV / Markdown / PNG and *_meta.json for every benchmark run
+legacy/agent.py   the original course-assignment agent, unchanged except its class name
 tests/            pytest suite (unit, property-style, equivalence, API)
 docs/             DEPLOY.md, DEV_LOG.md
 ```
 
+- **The original code is kept as a reference.** [`legacy/agent.py`](legacy/agent.py) is
+  the agent as written for the *Fundamentos de IA* assignment, byte for byte, with one
+  change: the class is renamed to `LegacyBlueHexAgent`. It is not part of the package and
+  is excluded from linting. `tests/test_equivalence.py` plays it against `BlueHexAgent`
+  (seeded RNG, fake clock, all features on, `dijkstra_ordering="legacy"`) and requires
+  the same move in every position.
 - **Seeded and budgeted.** Each agent owns a `random.Random(seed)`, and
   `max_iterations` replaces wall-clock time when set. With both set, games are exactly
   reproducible. The ablation was run three times and produced identical numbers.
@@ -521,7 +528,7 @@ docs/             DEPLOY.md, DEV_LOG.md
   constraint turns two concurrent moves on the same game into a 409, so they cannot
   corrupt the state.
 - **CPU-bound work stays off the event loop.** The search runs through
-  `run_in_threadpool`. `HEXAI_EXECUTOR=process` switches to a process pool, which gives
+  `run_in_threadpool`. `BLUEHEX_EXECUTOR=process` switches to a process pool, which gives
   real parallelism (threads are limited by the GIL).
 - **Benchmark-only code stays out of the package.** The slow "rebuild Union-Find every
   state" variant lives in `benchmarks/`, and a test checks that it picks exactly the same
