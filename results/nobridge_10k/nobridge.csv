@@ -1,0 +1,2 @@
+size,swap_rule,a,b,games,a_wins,winrate,ci_low,ci_high,a_wins_moving_first,games_a_first,mean_moves,a_time,b_time,swaps
+7,0,"full, no save_bridge",pure MCTS,200,82,0.41,0.3441567485880499,0.47923541021236327,73,100,14.04,4735.224864002492,4398.853545700433,0

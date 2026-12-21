@@ -1,0 +1,23 @@
+{
+  "benchmark": "nobridge",
+  "generated_at": "2026-12-21T14:51:23+00:00",
+  "duration_s": 665.6,
+  "params": {
+    "games_per_matchup": 200,
+    "iterations_per_move": 10000,
+    "seed": 0,
+    "workers": 14,
+    "matchups": [
+      "full, no save_bridge vs pure MCTS @7 swap=False"
+    ]
+  },
+  "machine": {
+    "python": "3.11.2",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",
+    "cpu_count": 16,
+    "on_ac_power_start": false,
+    "on_ac_power_end": false
+  },
+  "command": "python.exe benchmarks\\run_all.py --only nobridge --iterations 10000 --games 200 --size 7 --seed 0 --workers 14 --out results\\nobridge_10k"
+}

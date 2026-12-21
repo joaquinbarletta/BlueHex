@@ -278,6 +278,7 @@ worse than plain MCTS**. Follow-up runs to locate the cause:
 | Is it RAVE? (full vs. no RAVE at 10,000) | 51.5% (44.6–58.3%): no significant difference. RAVE's 1,000-iteration advantage disappears | same |
 | Is it the tactics? (full vs. no tactics at 10,000) | 49.0% (42.2–55.9%): no significant difference | [`ablation_10k_tactics`](results/ablation_10k_tactics/ablation.md) |
 | Is it the candidate filter? | No. Removing it makes the full agent much weaker (section 4) | [`filter_10k`](results/filter_10k/filter.md) |
+| Is it the bridge-saving tactic? (full without `save_bridge` at 10,000) | 41.0% (34.4–47.9%): still significantly worse than pure MCTS. It hurts pure MCTS (below), but does not explain this gap | [`nobridge_10k`](results/nobridge_10k/nobridge.md) |
 | Is `PureMCTSAgent` a different MCTS? | No. It is `HexAgent` with RAVE, tactics and ordering off: a test checks identical moves and statistics, and the two score 47.5% (40.7–54.4%) against each other at 10,000 iterations, no significant difference | [`core_10k`](results/core_10k/core.md), [`test_pure_core_equivalence.py`](tests/test_pure_core_equivalence.py) |
 
 So **RAVE helps a lot when simulations are scarce (the classic RAVE result) and makes no
@@ -295,7 +296,7 @@ move, 200 games each, [`addone_10k`](results/addone_10k/addone.md),
 | tactics: `save_bridge` only | **38.0%** | 31.6–44.9% | 74/100 | 2/100 | **worse** |
 | tactics: win or block in 1 only | 49.0% | 42.2–55.9% | 70/100 | 28/100 | no significant difference |
 
-**Finding: at 10,000 iterations the bridge-saving tactic hurts.** It is the only
+**Finding: at 10,000 iterations the bridge-saving tactic hurts pure MCTS.** It is the only
 component whose addition makes pure MCTS significantly weaker (38.0%), and the
 tactics' effect comes from it: win/block-in-1 on its own makes no significant
 difference. `save_bridge` answers any intrusion into any of our bridges immediately,
@@ -303,12 +304,16 @@ without searching, so the opponent's intrusion forces a reply even when that bri
 does not matter or a better move exists. That mechanism is a hypothesis; the runs only
 show the effect.
 
-What this does **not** show: removing the tactics from the full agent made no
-significant difference (49.0%, 42.2–55.9%, table above). With RAVE and ordering
-present, the harm of `save_bridge` is not measurable in that direction, so it does not
-by itself explain the full agent's 39.0% against pure MCTS. Interactions between
-components remain untested, and no fix has been implemented. With first-move win rates
-above 70% in every matchup here, results rest on second-player wins.
+What this does **not** explain is the full agent's loss. Removing all tactics from the
+full agent made no significant difference (49.0%, 42.2–55.9%, table above), and a
+direct check, the full agent with only `save_bridge` switched off against pure MCTS,
+still loses: **41.0%** (34.4–47.9%,
+[`nobridge_10k`](results/nobridge_10k/nobridge.md)), against 39.0% with it. So
+`save_bridge` hurts pure MCTS, but it is not what makes the full agent lose at 10,000
+iterations. No single component, added or removed, accounts for that, which points to
+interactions between components, untested here. No fix has been implemented. With
+first-move win rates above 70% in every matchup here, results rest on second-player
+wins.
 
 ### 4. Candidate filter at a high budget (10,000 iterations per move, 200 games)
 
@@ -419,19 +424,22 @@ size, as expected: O(α(n)) per move against O(n²) per state.
 
 ### Open questions and future work
 
-- **The bridge-saving tactic at high budgets** (section 3). Added to pure MCTS it is
-  significantly harmful at 10,000 iterations, but removing all tactics from the full
-  agent made no significant difference, so the full agent's loss to pure MCTS is only
-  partly explained. Next: the full agent without `save_bridge` only, pairs of
-  components, and making the tactic conditional (for example, reply only if the bridge
-  lies on the shortest Dijkstra path). Not implemented.
+- **Why the full agent loses to pure MCTS at high budgets** (section 3). Still open.
+  The cores are identical, and no single component explains it: adding RAVE, ordering
+  or win/block-in-1 to pure MCTS makes no significant difference, adding `save_bridge`
+  hurts, but removing `save_bridge` (or all tactics, or RAVE) from the full agent does
+  not close the gap. Next: pairs of components (for example pure + RAVE + ordering),
+  and tuning RAVE's `K`.
+- **A conditional bridge-saving tactic** (not implemented), for example replying only
+  when the bridge lies on the shortest Dijkstra path, since the unconditional reply
+  hurts pure MCTS at 10,000 iterations.
 - **Progressive widening** (not implemented): admit candidate moves gradually, ordered by
   the Dijkstra score, instead of the current hard filter. The filter helps at every
   budget tested here, so this is aimed at larger boards, where a fixed neighbourhood
   could exclude good moves.
 - **A swap-aware opening**, so that the opener does not always hand over the centre (see
   Limitations).
-- More games for the 10,000-iteration C sweep, tuning RAVE's `K`, and boards larger
+- More games for the 10,000-iteration C sweep, and boards larger
   than 9×9.
 
 ---

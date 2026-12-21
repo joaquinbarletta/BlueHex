@@ -150,3 +150,9 @@ Resultados y estado de cada hipótesis (detalle en README §Results y `results/`
 - Hallazgo: `save_bridge` perjudica con presupuesto alto. Pero quitar todas las tácticas del agente completo dio 49,0% n.s., así que no explica por sí solo el 39% del completo vs. puro: explicación parcial. Mecanismo (respuesta forzada sin búsqueda) = hipótesis. Sin arreglos.
 - La cola arrancó a batería por pedido del usuario; el primer emparejamiento (8.022 s) corrió casi todo a batería; `on_ac_power` del meta se lee al final (dice `true`). Resultados por iteraciones, no afectados.
 - Tests: 451 passed, cobertura 98%, ruff limpio. Sin push.
+
+## Ronda 5 — cierre
+
+- DEV_LOG #11: `on_ac_power` se leía al final de la corrida. Corregido: `on_ac_power_start` / `on_ac_power_end` en `*_meta.json` y en el `.md`; test de humo verifica ambas claves.
+- Última corrida (`results/nobridge_10k`, a batería por pedido del usuario, 100%; 666 s): agente completo con `tactic_save_bridge=False` vs. MCTS puro, 10k, 200 partidas: **41,0% [34,4–47,9]**. Sigue perdiendo igual que con la táctica (39,0%). `save_bridge` perjudica al puro, pero no explica la derrota del completo. La pregunta queda abierta (interacciones entre componentes); README actualizado.
+- No hay más experimentos. Repo listo para push con `OWNER` como placeholder (lo reemplaza el autor). **Sin push.**

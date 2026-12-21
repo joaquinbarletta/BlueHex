@@ -26,6 +26,8 @@ def test_run_all_tiny(tmp_path: Path) -> None:
         assert (tmp_path / f"{name}.md").read_text(encoding="utf-8").startswith("###")
         meta = json.loads((tmp_path / f"{name}_meta.json").read_text(encoding="utf-8"))
         assert meta["benchmark"] == name and "params" in meta
+        assert {"on_ac_power_start", "on_ac_power_end"} <= meta["machine"].keys()
+        assert "on_ac_power" not in meta["machine"]
     for name in ("ablation", "scaling", "perf"):
         assert (tmp_path / f"{name}.png").stat().st_size > 1000
 

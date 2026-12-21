@@ -18,6 +18,7 @@ Opt-in (only with --only):
     core      HexAgent with RAVE, tactics and ordering off vs. PureMCTSAgent (expected ~50%).
     addone    pure MCTS + RAVE / + tactics / + ordering, each vs. pure MCTS.
     tactics_split  pure MCTS + save_bridge only / + win-block only, each vs. pure MCTS.
+    nobridge  full agent with tactic_save_bridge=False vs. pure MCTS.
 """
 
 from __future__ import annotations
@@ -43,7 +44,7 @@ from hexai.arena import AgentSpec, MatchResult, run_match
 from hexai.board import empty_board
 from hexai.union_find import winner
 
-OPT_IN = ("filter", "swap", "cexplore", "core", "addone", "tactics_split")
+OPT_IN = ("filter", "swap", "cexplore", "core", "addone", "tactics_split", "nobridge")
 TEXT = "#191919"
 TEXT_2 = "#666666"
 GRID = "#e5e5e5"
@@ -81,13 +82,18 @@ def _on_ac_power() -> bool | None:
         return None
 
 
+# Power state when the current suite started; set by main() before each suite.
+_AC_AT_START: dict[str, bool | None] = {"value": None}
+
+
 def _machine() -> dict[str, object]:
     return {
         "python": platform.python_version(),
         "platform": platform.platform(),
         "processor": platform.processor(),
         "cpu_count": os.cpu_count(),
-        "on_ac_power": _on_ac_power(),
+        "on_ac_power_start": _AC_AT_START["value"],
+        "on_ac_power_end": _on_ac_power(),
     }
 
 
@@ -121,7 +127,8 @@ def _md_params(meta: dict) -> str:
     return (
         f"_Generated {meta['generated_at']} in {meta['duration_s']} s with {params} "
         f"on {m['cpu_count']} logical CPUs, Python {m['python']}, "
-        f"AC power: {m.get('on_ac_power', 'not recorded')}._\n"
+        f"AC power at start / end: {m.get('on_ac_power_start')} / "
+        f"{m.get('on_ac_power_end')}._\n"
     )
 
 
@@ -647,6 +654,21 @@ def tactics_split_suite(args: argparse.Namespace, out: Path) -> None:
               args, out, seed_base=500_000)  # fmt: skip
 
 
+def nobridge_suite(args: argparse.Namespace, out: Path) -> None:
+    """Full agent without the bridge-saving tactic vs. pure MCTS."""
+    b = _budget(args)
+    jobs = [
+        {
+            "a": AgentSpec("full, no save_bridge", "hexai", {**b, "tactic_save_bridge": False}),
+            "b": AgentSpec("pure MCTS", "pure-mcts", b),
+            "size": args.size,
+            "swap": False,
+        }
+    ]
+    _matchups("nobridge", f"Full agent without save_bridge ({args.iterations} iterations/move)",
+              jobs, args, out, seed_base=600_000)  # fmt: skip
+
+
 def swap_suite(args: argparse.Namespace, out: Path) -> None:
     """Key matchups with and without the swap rule, on several board sizes."""
     b = _budget(args)
@@ -773,10 +795,12 @@ def main(argv: list[str] | None = None) -> None:
         ("core", core_suite),
         ("addone", addone_suite),
         ("tactics_split", tactics_split_suite),
+        ("nobridge", nobridge_suite),
     )
     for name, fn in suites:
         if (args.only and name not in args.only) or (not args.only and name in OPT_IN):
             continue
+        _AC_AT_START["value"] = _on_ac_power()
         print(f"[{name}]", flush=True)
         fn(args, out)
     print(f"done -> {out}")

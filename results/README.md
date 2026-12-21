@@ -20,6 +20,7 @@ writes a CSV (summary), a Markdown table, a PNG (where useful), a per-game CSV
 | `core_10k/` | HexAgent with RAVE, tactics and ordering off vs. `PureMCTSAgent` (should be ~50%) | 10,000 iterations/move | `... --only core --iterations 10000 --games 200 --out results/core_10k` |
 | `addone_10k/` | pure MCTS + RAVE / + tactics / + ordering (`fixed`), each vs. pure MCTS | 10,000 iterations/move | `... --only addone --iterations 10000 --games 200 --out results/addone_10k` |
 | `tactics_split_10k/` | pure MCTS + `save_bridge` only / + win-block-in-1 only, each vs. pure MCTS (run because pure + tactics scored below 50%) | 10,000 iterations/move | `... --only tactics_split --iterations 10000 --games 200 --out results/tactics_split_10k` |
+| `nobridge_10k/` | full agent with `tactic_save_bridge=False` vs. pure MCTS (ran on battery; meta records start and end) | 10,000 iterations/move | `... --only nobridge --iterations 10000 --games 200 --out results/nobridge_10k` |
 | `analysis.md`, `game_length.png` | per-game analysis of every `*_games.csv`: win rates by colour × who opens, colour symmetry, opener vs. effective first with swap, game length | – | `python benchmarks/analyze.py` |
 | `seeds.md` | per-seed win rates, SD, binomial SD and pooled CI for the main ablation | – | `python benchmarks/analyze.py` |
 
@@ -32,10 +33,10 @@ Machine: Windows 11 laptop, 16 logical CPUs, Python 3.11.2.
 - Time-bounded results (`scaling`, `perf`, `throughput`) were measured **on battery
   power** (Windows "Balanced" plan). Durations matched an earlier battery run within 2%,
   but absolute iterations/second on mains power may be higher. Relative comparisons hold
-  because both sides ran under the same conditions. Newer runs record `on_ac_power` in
-  `*_meta.json`.
+  because both sides ran under the same conditions. Later runs record the power state in
+  `*_meta.json` (see below).
 - The second-round runs (`ablation_seed_*`, `filter_10k`, `swap`, `cexplore_*`) ran on
-  mains power (`on_ac_power: true`), 14 workers. They are iteration-bounded, so their
+  mains power (the queue only started each run on mains power), 14 workers. They are iteration-bounded, so their
   results do not depend on machine speed. The first `filter_10k` matchup took unusually
   long: summed search time 66,661 s vs. 9,409 s for the second (`a_time`/`b_time` in
   `filter.csv`). The same agent, pure MCTS with the filter, took 37,600 s in the first
@@ -43,9 +44,11 @@ Machine: Windows 11 laptop, 16 logical CPUs, Python 3.11.2.
   profiling showed similar per-search times for all variants. So this was machine state
   (the laptop had just been plugged in at a low battery level), not the algorithm, and
   the results are unaffected.
-- `ablation_10k_tactics` and `core_10k` ran on battery power; like all iteration-bounded runs, their
-  results do not depend on that.
-- `on_ac_power` in `*_meta.json` is read when the file is written, at the end of the run.
+- `ablation_10k_tactics` and `core_10k` ran on battery power; like all iteration-bounded
+  runs, their results do not depend on that.
+- In `*_meta.json` files written before the fix (DEV_LOG #11), `on_ac_power` was read
+  when the file was written, at the end of the run. Newer files record
+  `on_ac_power_start` and `on_ac_power_end`.
   In `addone_10k` the first matchup (pure + RAVE, 8,022 s) ran mostly on battery and the
   laptop was plugged in near its end; the meta says `true`. Iteration-bounded, so the
   results are unaffected. `tactics_split_10k` ran entirely on mains power.
