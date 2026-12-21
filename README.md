@@ -558,9 +558,9 @@ as a second reviewer to question Claude Code's results and conclusions.
   refactored agent plays exactly the same moves as my original code.
 - A deterministic mirror test proves the player canonicalization is correct:
   a game played as −1 is the exact transpose of the same game played as +1.
-- Every benchmark reports 95% confidence intervals, was repeated across
-  several seeds, and any result whose interval includes 50% is labeled as not
-  significant.
+- Every benchmark reports 95% confidence intervals, and any result whose
+  interval includes 50% is labeled as not significant. The main ablation was
+  repeated across four seeds; the other experiments used a single seed.
 
 **What went wrong and how it was caught.**
 - Code review found a bug in my original code: the Dijkstra move ordering was
