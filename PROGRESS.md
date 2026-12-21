@@ -165,3 +165,10 @@ Resultados y estado de cada hipótesis (detalle en README §Results y `results/`
 - `legacy/agent.py`: el original byte por byte, solo con la clase renombrada a `LegacyBlueHexAgent`. Los tests de equivalencia lo usan y ya no se saltean.
 - README: el usuario de GitHub (`joaquinbarletta`) reemplaza el placeholder en el badge de CI y en el `git clone`.
 - Rama renombrada `master` → `main`. **Sin push.**
+
+## Ronda 7 — nombre del autor
+
+- README: línea "by Joaquín Barletta" bajo el título. `LICENSE`: Copyright (c) 2026 Joaquín Barletta.
+- Historia reescrita: autor y committer de los 21 commits = `Joaquín Barletta` + email noreply; fechas sin cambios; UTF-8 verificado. `user.name` local actualizado. Backup previo: bundle en el scratchpad de la sesión.
+- Sin legajo ni otros datos personales en archivos ni en la historia (verificado con `git grep` sobre todos los commits).
+- **Pendiente:** el texto de la sección "Development & use of AI tools" (reemplaza los `TODO(Joaco)`); no llegó con el pedido. Sin push.
