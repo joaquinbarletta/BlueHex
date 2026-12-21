@@ -17,7 +17,8 @@ setup.
   rollouts that check for a win in O(α(n)) per move, and a Dijkstra heuristic.
 - Plays either colour, by mapping the board to a canonical form.
 - 451 tests and 98% coverage. A move-by-move equivalence test against the original
-  implementation guards the refactor.
+  implementation guards the refactor. The original file is private, so in a fresh clone
+  those 25 tests are skipped and 426 run.
 - Benchmarks with Wilson confidence intervals: ablation over four seeds, scaling with
   thinking time, candidate filtering, the swap rule, an exploration-constant sweep and
   Union-Find throughput. Every number below comes from a run saved in [`results/`](results/).
@@ -83,7 +84,7 @@ curl -s -X POST localhost:8000/v1/move -H 'Content-Type: application/json' \
 **Tests and benchmarks**
 
 ```bash
-pytest --cov=hexai --cov=api          # 451 tests
+pytest --cov=hexai --cov=api          # 426 pass, 25 skipped without the original file
 ruff check . && ruff format --check .
 hexai bench --quick                   # about 30 s smoke run, written to results/quick/
 hexai bench                           # full suite (see results/*_meta.json for exact parameters)
