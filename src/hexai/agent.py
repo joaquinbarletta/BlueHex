@@ -36,6 +36,10 @@ class AgentConfig:
     * ``"legacy"``: the original behaviour: candidates sorted by Dijkstra score but
       then expanded at a random index, so the ordering has no effect.
     * ``"fixed"``: the root always expands its best remaining candidate first.
+
+    ``tactic_win_block`` and ``tactic_save_bridge`` select which tactics run when
+    ``use_tactics`` is on (both by default): winning or blocking in one move, and
+    answering an intrusion into one of our bridges.
     """
 
     time_budget: float | None = 9.0
@@ -45,6 +49,8 @@ class AgentConfig:
     use_rave: bool = True
     dijkstra_ordering: OrderingMode = "fixed"
     use_tactics: bool = True
+    tactic_win_block: bool = True
+    tactic_save_bridge: bool = True
     use_candidate_filtering: bool = True
     seed: int | None = None
 
@@ -171,13 +177,14 @@ class HexAgent:
             elapsed = time.perf_counter() - start
             return MoveResult(action, *divmod(action, size), 0, elapsed, 0, source)
 
-        if cfg.use_tactics:
+        if cfg.use_tactics and cfg.tactic_win_block:
             win = winning_move(board, 1, uf_p1)
             if win is not None:
                 return quick(win, "win")
             block = winning_move(board, -1, uf_p2)
             if block is not None:
                 return quick(block, "block")
+        if cfg.use_tactics and cfg.tactic_save_bridge:
             save = save_bridge(board, 1)
             if save is not None:
                 return quick(save, "bridge")

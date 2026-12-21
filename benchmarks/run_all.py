@@ -15,6 +15,9 @@ Opt-in (only with --only):
     filter    candidate filtering on/off (full w/o filter vs. pure; pure vs. pure w/o filter).
     swap      key matchups with/without the swap rule on --swap-sizes.
     cexplore  sweep of the exploration constant (--c-values) with RAVE on/off vs. pure MCTS.
+    core      HexAgent with RAVE, tactics and ordering off vs. PureMCTSAgent (expected ~50%).
+    addone    pure MCTS + RAVE / + tactics / + ordering, each vs. pure MCTS.
+    tactics_split  pure MCTS + save_bridge only / + win-block only, each vs. pure MCTS.
 """
 
 from __future__ import annotations
@@ -40,7 +43,7 @@ from hexai.arena import AgentSpec, MatchResult, run_match
 from hexai.board import empty_board
 from hexai.union_find import winner
 
-OPT_IN = ("filter", "swap", "cexplore", "core")
+OPT_IN = ("filter", "swap", "cexplore", "core", "addone", "tactics_split")
 TEXT = "#191919"
 TEXT_2 = "#666666"
 GRID = "#e5e5e5"
@@ -510,7 +513,12 @@ def throughput(args: argparse.Namespace, out: Path) -> None:
 
 # --------------------------------------------------------------------------- generic matchups
 def _matchups(
-    name: str, title: str, jobs: list[dict], args: argparse.Namespace, out: Path
+    name: str,
+    title: str,
+    jobs: list[dict],
+    args: argparse.Namespace,
+    out: Path,
+    seed_base: int = 300_000,
 ) -> list[tuple[dict, MatchResult]]:
     """Run ``jobs`` (dicts with a, b, size, swap) and write ``<name>.{csv,md}`` etc."""
     t0 = time.perf_counter()
@@ -519,7 +527,7 @@ def _matchups(
         t = time.perf_counter()
         res = run_match(
             job["a"], job["b"], args.games, job["size"],
-            args.seed + 300_000 + 10_000 * i, args.workers, swap_rule=job["swap"],
+            args.seed + seed_base + 10_000 * i, args.workers, swap_rule=job["swap"],
         )  # fmt: skip
         swaps = sum(r.swapped for r in res.records)
         print(
@@ -597,6 +605,46 @@ def core_suite(args: argparse.Namespace, out: Path) -> None:
         }
     ]
     _matchups("core", f"Core equivalence ({args.iterations} iterations/move)", jobs, args, out)
+
+
+# Pure MCTS settings in HexAgent form: RAVE, tactics and ordering off.
+_PURE = {"use_rave": False, "use_tactics": False, "dijkstra_ordering": "off"}
+
+
+def addone_suite(args: argparse.Namespace, out: Path) -> None:
+    """Add-one design: pure MCTS plus a single component, each vs. pure MCTS."""
+    b = _budget(args)
+    adds = [
+        ("pure + RAVE", {"use_rave": True}),
+        ("pure + tactics", {"use_tactics": True}),
+        ("pure + ordering", {"dijkstra_ordering": "fixed"}),
+    ]
+    ref = AgentSpec("pure MCTS", "pure-mcts", b)
+    jobs = [
+        {"a": AgentSpec(label, "hexai", {**b, **_PURE, **extra}), "b": ref,
+         "size": args.size, "swap": False}
+        for label, extra in adds
+    ]  # fmt: skip
+    _matchups("addone", f"Add-one ({args.iterations} iterations/move)", jobs, args, out,
+              seed_base=400_000)  # fmt: skip
+
+
+def tactics_split_suite(args: argparse.Namespace, out: Path) -> None:
+    """Pure MCTS plus one kind of tactic, each vs. pure MCTS."""
+    b = _budget(args)
+    on = {**_PURE, "use_tactics": True}
+    adds = [
+        ("pure + save_bridge only", {**on, "tactic_win_block": False}),
+        ("pure + win/block in 1 only", {**on, "tactic_save_bridge": False}),
+    ]
+    ref = AgentSpec("pure MCTS", "pure-mcts", b)
+    jobs = [
+        {"a": AgentSpec(label, "hexai", {**b, **extra}), "b": ref,
+         "size": args.size, "swap": False}
+        for label, extra in adds
+    ]  # fmt: skip
+    _matchups("tactics_split", f"Tactics split ({args.iterations} iterations/move)", jobs,
+              args, out, seed_base=500_000)  # fmt: skip
 
 
 def swap_suite(args: argparse.Namespace, out: Path) -> None:
@@ -723,6 +771,8 @@ def main(argv: list[str] | None = None) -> None:
         ("swap", swap_suite),
         ("cexplore", cexplore_suite),
         ("core", core_suite),
+        ("addone", addone_suite),
+        ("tactics_split", tactics_split_suite),
     )
     for name, fn in suites:
         if (args.only and name not in args.only) or (not args.only and name in OPT_IN):

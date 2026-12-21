@@ -16,7 +16,7 @@ setup.
 - MCTS (UCB1 + RAVE/AMAF), short-term tactics (win, block, bridge defence), Union-Find
   rollouts that check for a win in O(α(n)) per move, and a Dijkstra heuristic.
 - Plays either colour, by mapping the board to a canonical form.
-- 449 tests and 98% coverage. A move-by-move equivalence test against the original
+- 451 tests and 98% coverage. A move-by-move equivalence test against the original
   implementation guards the refactor.
 - Benchmarks with Wilson confidence intervals: ablation over four seeds, scaling with
   thinking time, candidate filtering, the swap rule, an exploration-constant sweep and
@@ -83,7 +83,7 @@ curl -s -X POST localhost:8000/v1/move -H 'Content-Type: application/json' \
 **Tests and benchmarks**
 
 ```bash
-pytest --cov=hexai --cov=api          # 449 tests
+pytest --cov=hexai --cov=api          # 451 tests
 ruff check . && ruff format --check .
 hexai bench --quick                   # about 30 s smoke run, written to results/quick/
 hexai bench                           # full suite (see results/*_meta.json for exact parameters)
@@ -163,7 +163,9 @@ root, the candidates are sorted by this score.
 A *bridge* is two stones that share exactly two empty neighbours (the *carrier*). If the
 opponent takes one carrier cell, playing the other keeps the stones connected. The six
 bridge patterns are generated from the hex directions, not hand-written. They are used to
-answer intrusions immediately and to add bridge cells to the candidate set.
+answer intrusions immediately and to add bridge cells to the candidate set. The
+immediate reply can be switched off on its own with `tactic_save_bridge=False`, and
+win/block-in-1 with `tactic_win_block=False` (see Results, section 3).
 
 ### Candidate filter
 
@@ -279,10 +281,34 @@ worse than plain MCTS**. Follow-up runs to locate the cause:
 | Is `PureMCTSAgent` a different MCTS? | No. It is `HexAgent` with RAVE, tactics and ordering off: a test checks identical moves and statistics, and the two score 47.5% (40.7–54.4%) against each other at 10,000 iterations, no significant difference | [`core_10k`](results/core_10k/core.md), [`test_pure_core_equivalence.py`](tests/test_pure_core_equivalence.py) |
 
 So **RAVE helps a lot when simulations are scarce (the classic RAVE result) and makes no
-significant difference with many simulations.** Yet no single component, removed on its
-own, explains why pure MCTS wins at high budgets. With first-move win rates of 89–98.5% at
-10,000 iterations, results come down to a handful of second-player wins, and pairwise
-results need not be transitive. **This is an open question, not a solved one.**
+significant difference with many simulations.** Removing one component at a time from
+the full agent did not explain the gap, so the components were also tested the other
+way round: pure MCTS **plus one** component, against pure MCTS (10,000 iterations per
+move, 200 games each, [`addone_10k`](results/addone_10k/addone.md),
+[`tactics_split_10k`](results/tactics_split_10k/tactics_split.md)):
+
+| Pure MCTS plus | Win rate vs. pure MCTS | 95% CI | Wins moving 1st | Wins moving 2nd | Verdict |
+|---|---:|---|---:|---:|---|
+| RAVE | 46.5% | 39.7–53.4% | 84/100 | 9/100 | no significant difference |
+| Dijkstra ordering (`fixed`) | 56.5% | 49.6–63.2% | 79/100 | 34/100 | no significant difference |
+| tactics (all) | **39.5%** | 33.0–46.4% | 73/100 | 6/100 | **worse** |
+| tactics: `save_bridge` only | **38.0%** | 31.6–44.9% | 74/100 | 2/100 | **worse** |
+| tactics: win or block in 1 only | 49.0% | 42.2–55.9% | 70/100 | 28/100 | no significant difference |
+
+**Finding: at 10,000 iterations the bridge-saving tactic hurts.** It is the only
+component whose addition makes pure MCTS significantly weaker (38.0%), and the
+tactics' effect comes from it: win/block-in-1 on its own makes no significant
+difference. `save_bridge` answers any intrusion into any of our bridges immediately,
+without searching, so the opponent's intrusion forces a reply even when that bridge
+does not matter or a better move exists. That mechanism is a hypothesis; the runs only
+show the effect.
+
+What this does **not** show: removing the tactics from the full agent made no
+significant difference (49.0%, 42.2–55.9%, table above). With RAVE and ordering
+present, the harm of `save_bridge` is not measurable in that direction, so it does not
+by itself explain the full agent's 39.0% against pure MCTS. Interactions between
+components remain untested, and no fix has been implemented. With first-move win rates
+above 70% in every matchup here, results rest on second-player wins.
 
 ### 4. Candidate filter at a high budget (10,000 iterations per move, 200 games)
 
@@ -393,18 +419,20 @@ size, as expected: O(α(n)) per move against O(n²) per state.
 
 ### Open questions and future work
 
-- **Why pure MCTS wins at high budgets** (section 3). The two agents share the same
-  MCTS core, so the gap comes from RAVE, tactics and ordering *together*: removing RAVE
-  or tactics alone makes no significant difference, and ordering alone was not tested at
-  10,000 iterations. Next: that missing ablation, pairs of components, a round-robin, and
-  tuning RAVE's `K`.
+- **The bridge-saving tactic at high budgets** (section 3). Added to pure MCTS it is
+  significantly harmful at 10,000 iterations, but removing all tactics from the full
+  agent made no significant difference, so the full agent's loss to pure MCTS is only
+  partly explained. Next: the full agent without `save_bridge` only, pairs of
+  components, and making the tactic conditional (for example, reply only if the bridge
+  lies on the shortest Dijkstra path). Not implemented.
 - **Progressive widening** (not implemented): admit candidate moves gradually, ordered by
   the Dijkstra score, instead of the current hard filter. The filter helps at every
   budget tested here, so this is aimed at larger boards, where a fixed neighbourhood
   could exclude good moves.
 - **A swap-aware opening**, so that the opener does not always hand over the centre (see
   Limitations).
-- More games for the 10,000-iteration C sweep, and boards larger than 9×9.
+- More games for the 10,000-iteration C sweep, tuning RAVE's `K`, and boards larger
+  than 9×9.
 
 ---
 

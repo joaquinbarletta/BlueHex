@@ -142,3 +142,11 @@ Resultados y estado de cada hipótesis (detalle en README §Results y `results/`
 - Conclusión: no hay bug en el núcleo heredado; nada para DEV_LOG. El 80,5% era puro con filtro vs. puro **sin** filtro, no contra el puro de referencia. La brecha de 39% a 10k viene de RAVE + tácticas + ordenamiento combinados; el ordenamiento solo no se midió a 10k.
 - README: limitación "el filtro fuerza la apertura en el centro y eso anula la regla de swap".
 - Tests: 449 passed, cobertura 98%, ruff limpio.
+
+## Ronda 4 — diseño add-one a 10k
+
+- Nuevos flags `AgentConfig.tactic_win_block` y `tactic_save_bridge` (ambos `True` por defecto: comportamiento sin cambios; orden original: ganar, bloquear, salvar puente). Suites opt-in `addone` y `tactics_split` (semillas propias: base 400.000 y 500.000).
+- Resultados (7×7, 10.000 it, 200 partidas, vs. MCTS puro): + RAVE 46,5% [39,7–53,4] n.s.; + ordenamiento 56,5% [49,6–63,2] n.s.; + tácticas 39,5% [33,0–46,4] **peor**. Separación (corrida porque tácticas < 50%): + solo `save_bridge` 38,0% [31,6–44,9] **peor**; + solo ganar/bloquear en 1 49,0% [42,2–55,9] n.s.
+- Hallazgo: `save_bridge` perjudica con presupuesto alto. Pero quitar todas las tácticas del agente completo dio 49,0% n.s., así que no explica por sí solo el 39% del completo vs. puro: explicación parcial. Mecanismo (respuesta forzada sin búsqueda) = hipótesis. Sin arreglos.
+- La cola arrancó a batería por pedido del usuario; el primer emparejamiento (8.022 s) corrió casi todo a batería; `on_ac_power` del meta se lee al final (dice `true`). Resultados por iteraciones, no afectados.
+- Tests: 451 passed, cobertura 98%, ruff limpio. Sin push.

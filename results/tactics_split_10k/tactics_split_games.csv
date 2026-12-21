@@ -1,0 +1,401 @@
+a,b,game,a_player,first_player,winner,a_won,moves,size,swapped,a_time_s,b_time_s,swap_rule
+pure + save_bridge only,pure MCTS,0,1,1,1,1,13,7,0,21.2733,19.6405,0
+pure + save_bridge only,pure MCTS,1,-1,-1,-1,1,13,7,0,21.233,19.5624,0
+pure + save_bridge only,pure MCTS,2,1,-1,-1,0,13,7,0,20.0909,22.0083,0
+pure + save_bridge only,pure MCTS,3,-1,1,1,0,13,7,0,19.994,21.2732,0
+pure + save_bridge only,pure MCTS,4,1,1,1,1,13,7,0,22.0431,20.3017,0
+pure + save_bridge only,pure MCTS,5,-1,-1,-1,1,13,7,0,21.4458,19.8341,0
+pure + save_bridge only,pure MCTS,6,1,-1,-1,0,17,7,0,24.0081,29.334,0
+pure + save_bridge only,pure MCTS,7,-1,1,1,0,13,7,0,20.0791,22.2086,0
+pure + save_bridge only,pure MCTS,8,1,1,1,1,13,7,0,21.7305,20.4192,0
+pure + save_bridge only,pure MCTS,9,-1,-1,1,0,20,7,0,33.8367,31.1568,0
+pure + save_bridge only,pure MCTS,10,1,-1,-1,0,13,7,0,19.9153,21.3257,0
+pure + save_bridge only,pure MCTS,11,-1,1,1,0,13,7,0,20.0942,21.6782,0
+pure + save_bridge only,pure MCTS,12,1,1,1,1,13,7,0,21.4645,20.2998,0
+pure + save_bridge only,pure MCTS,13,-1,-1,-1,1,13,7,0,22.2178,20.331,0
+pure + save_bridge only,pure MCTS,14,1,-1,-1,0,15,7,0,19.8847,24.9584,0
+pure + save_bridge only,pure MCTS,15,-1,1,1,0,13,7,0,20.0654,21.205,0
+pure + save_bridge only,pure MCTS,16,1,1,1,1,13,7,0,21.49,19.3759,0
+pure + save_bridge only,pure MCTS,17,-1,-1,-1,1,13,7,0,21.3816,20.1588,0
+pure + save_bridge only,pure MCTS,18,1,-1,-1,0,15,7,0,20.266,25.3785,0
+pure + save_bridge only,pure MCTS,19,-1,1,1,0,13,7,0,16.2831,21.7681,0
+pure + save_bridge only,pure MCTS,20,1,1,-1,0,18,7,0,26.5497,27.2318,0
+pure + save_bridge only,pure MCTS,21,-1,-1,1,0,20,7,0,33.9079,30.6496,0
+pure + save_bridge only,pure MCTS,22,1,-1,-1,0,13,7,0,16.4121,21.5863,0
+pure + save_bridge only,pure MCTS,23,-1,1,1,0,15,7,0,19.97,25.4841,0
+pure + save_bridge only,pure MCTS,24,1,1,1,1,13,7,0,20.7533,19.867,0
+pure + save_bridge only,pure MCTS,25,-1,-1,-1,1,13,7,0,21.4968,20.056,0
+pure + save_bridge only,pure MCTS,26,1,-1,-1,0,15,7,0,20.4775,25.9797,0
+pure + save_bridge only,pure MCTS,27,-1,1,1,0,13,7,0,20.0805,21.1641,0
+pure + save_bridge only,pure MCTS,28,1,1,1,1,13,7,0,21.0873,19.7063,0
+pure + save_bridge only,pure MCTS,29,-1,-1,-1,1,13,7,0,22.006,20.058,0
+pure + save_bridge only,pure MCTS,30,1,-1,-1,0,13,7,0,19.7247,21.1594,0
+pure + save_bridge only,pure MCTS,31,-1,1,1,0,13,7,0,20.1478,21.177,0
+pure + save_bridge only,pure MCTS,32,1,1,-1,0,18,7,0,26.9931,27.7887,0
+pure + save_bridge only,pure MCTS,33,-1,-1,-1,1,13,7,0,21.3874,19.9029,0
+pure + save_bridge only,pure MCTS,34,1,-1,-1,0,15,7,0,19.8842,25.0127,0
+pure + save_bridge only,pure MCTS,35,-1,1,1,0,13,7,0,14.3332,22.8286,0
+pure + save_bridge only,pure MCTS,36,1,1,1,1,13,7,0,21.0329,19.4542,0
+pure + save_bridge only,pure MCTS,37,-1,-1,-1,1,13,7,0,21.042,19.7387,0
+pure + save_bridge only,pure MCTS,38,1,-1,-1,0,13,7,0,13.9832,22.5238,0
+pure + save_bridge only,pure MCTS,39,-1,1,1,0,23,7,0,33.0619,37.0969,0
+pure + save_bridge only,pure MCTS,40,1,1,1,1,13,7,0,21.0283,19.9879,0
+pure + save_bridge only,pure MCTS,41,-1,-1,1,0,20,7,0,33.3641,30.2195,0
+pure + save_bridge only,pure MCTS,42,1,-1,-1,0,13,7,0,19.9355,21.4241,0
+pure + save_bridge only,pure MCTS,43,-1,1,1,0,13,7,0,20.0132,20.271,0
+pure + save_bridge only,pure MCTS,44,1,1,1,1,13,7,0,20.9849,19.9358,0
+pure + save_bridge only,pure MCTS,45,-1,-1,-1,1,13,7,0,20.8506,19.9097,0
+pure + save_bridge only,pure MCTS,46,1,-1,-1,0,13,7,0,20.1613,21.8046,0
+pure + save_bridge only,pure MCTS,47,-1,1,1,0,15,7,0,19.8824,25.3826,0
+pure + save_bridge only,pure MCTS,48,1,1,1,1,13,7,0,20.6503,19.4045,0
+pure + save_bridge only,pure MCTS,49,-1,-1,-1,1,13,7,0,20.9627,19.7126,0
+pure + save_bridge only,pure MCTS,50,1,-1,-1,0,13,7,0,16.7144,21.9285,0
+pure + save_bridge only,pure MCTS,51,-1,1,1,0,13,7,0,19.8528,20.8633,0
+pure + save_bridge only,pure MCTS,52,1,1,1,1,13,7,0,21.5223,20.0898,0
+pure + save_bridge only,pure MCTS,53,-1,-1,1,0,20,7,0,27.9493,32.0563,0
+pure + save_bridge only,pure MCTS,54,1,-1,-1,0,13,7,0,19.9579,21.0627,0
+pure + save_bridge only,pure MCTS,55,-1,1,1,0,13,7,0,19.5996,20.6276,0
+pure + save_bridge only,pure MCTS,56,1,1,1,1,13,7,0,21.1696,19.9098,0
+pure + save_bridge only,pure MCTS,57,-1,-1,-1,1,13,7,0,21.3925,19.7002,0
+pure + save_bridge only,pure MCTS,58,1,-1,-1,0,13,7,0,16.712,21.8,0
+pure + save_bridge only,pure MCTS,59,-1,1,1,0,13,7,0,19.86,21.2163,0
+pure + save_bridge only,pure MCTS,60,1,1,1,1,13,7,0,21.0581,19.81,0
+pure + save_bridge only,pure MCTS,61,-1,-1,1,0,20,7,0,34.432,31.3137,0
+pure + save_bridge only,pure MCTS,62,1,-1,-1,0,17,7,0,23.1373,28.4147,0
+pure + save_bridge only,pure MCTS,63,-1,1,1,0,15,7,0,19.7092,24.3464,0
+pure + save_bridge only,pure MCTS,64,1,1,1,1,25,7,0,41.2828,39.9063,0
+pure + save_bridge only,pure MCTS,65,-1,-1,-1,1,13,7,0,21.1278,19.8381,0
+pure + save_bridge only,pure MCTS,66,1,-1,-1,0,13,7,0,19.623,21.399,0
+pure + save_bridge only,pure MCTS,67,-1,1,1,0,13,7,0,19.8773,21.0642,0
+pure + save_bridge only,pure MCTS,68,1,1,1,1,13,7,0,21.9815,19.7821,0
+pure + save_bridge only,pure MCTS,69,-1,-1,1,0,20,7,0,34.127,31.7763,0
+pure + save_bridge only,pure MCTS,70,1,-1,-1,0,13,7,0,16.3707,21.6983,0
+pure + save_bridge only,pure MCTS,71,-1,1,1,0,13,7,0,20.1655,21.1996,0
+pure + save_bridge only,pure MCTS,72,1,1,1,1,13,7,0,21.1619,20.3109,0
+pure + save_bridge only,pure MCTS,73,-1,-1,-1,1,13,7,0,22.2139,19.3412,0
+pure + save_bridge only,pure MCTS,74,1,-1,-1,0,13,7,0,20.0762,21.534,0
+pure + save_bridge only,pure MCTS,75,-1,1,1,0,13,7,0,20.4031,21.1743,0
+pure + save_bridge only,pure MCTS,76,1,1,1,1,17,7,0,27.2775,26.9903,0
+pure + save_bridge only,pure MCTS,77,-1,-1,-1,1,13,7,0,21.4025,20.2734,0
+pure + save_bridge only,pure MCTS,78,1,-1,-1,0,13,7,0,20.0002,21.7558,0
+pure + save_bridge only,pure MCTS,79,-1,1,1,0,15,7,0,20.4233,25.3023,0
+pure + save_bridge only,pure MCTS,80,1,1,1,1,13,7,0,22.5931,20.6542,0
+pure + save_bridge only,pure MCTS,81,-1,-1,-1,1,13,7,0,22.2139,20.3049,0
+pure + save_bridge only,pure MCTS,82,1,-1,-1,0,15,7,0,20.4664,25.4568,0
+pure + save_bridge only,pure MCTS,83,-1,1,1,0,13,7,0,20.3815,21.663,0
+pure + save_bridge only,pure MCTS,84,1,1,1,1,13,7,0,21.7484,20.3606,0
+pure + save_bridge only,pure MCTS,85,-1,-1,-1,1,15,7,0,25.3109,23.8317,0
+pure + save_bridge only,pure MCTS,86,1,-1,-1,0,13,7,0,16.8239,22.4093,0
+pure + save_bridge only,pure MCTS,87,-1,1,1,0,13,7,0,17.1751,22.3387,0
+pure + save_bridge only,pure MCTS,88,1,1,-1,0,18,7,0,27.6388,28.1276,0
+pure + save_bridge only,pure MCTS,89,-1,-1,-1,1,13,7,0,22.2296,20.4899,0
+pure + save_bridge only,pure MCTS,90,1,-1,-1,0,15,7,0,20.5405,25.634,0
+pure + save_bridge only,pure MCTS,91,-1,1,1,0,13,7,0,20.3593,21.7683,0
+pure + save_bridge only,pure MCTS,92,1,1,1,1,13,7,0,21.9181,20.3074,0
+pure + save_bridge only,pure MCTS,93,-1,-1,-1,1,13,7,0,21.1376,20.1981,0
+pure + save_bridge only,pure MCTS,94,1,-1,-1,0,13,7,0,16.7277,22.0197,0
+pure + save_bridge only,pure MCTS,95,-1,1,1,0,13,7,0,19.7077,21.1754,0
+pure + save_bridge only,pure MCTS,96,1,1,1,1,13,7,0,21.5175,19.7363,0
+pure + save_bridge only,pure MCTS,97,-1,-1,1,0,18,7,0,27.0388,28.3469,0
+pure + save_bridge only,pure MCTS,98,1,-1,-1,0,13,7,0,14.4337,22.5795,0
+pure + save_bridge only,pure MCTS,99,-1,1,1,0,15,7,0,19.6345,25.1899,0
+pure + save_bridge only,pure MCTS,100,1,1,-1,0,20,7,0,30.6776,30.9184,0
+pure + save_bridge only,pure MCTS,101,-1,-1,-1,1,13,7,0,21.6297,19.7196,0
+pure + save_bridge only,pure MCTS,102,1,-1,-1,0,15,7,0,20.0879,25.2212,0
+pure + save_bridge only,pure MCTS,103,-1,1,1,0,13,7,0,20.3126,21.0585,0
+pure + save_bridge only,pure MCTS,104,1,1,1,1,13,7,0,21.6885,19.8525,0
+pure + save_bridge only,pure MCTS,105,-1,-1,-1,1,17,7,0,25.3467,26.6021,0
+pure + save_bridge only,pure MCTS,106,1,-1,-1,0,13,7,0,19.6754,21.2573,0
+pure + save_bridge only,pure MCTS,107,-1,1,1,0,13,7,0,16.7319,21.4567,0
+pure + save_bridge only,pure MCTS,108,1,1,1,1,13,7,0,20.9928,20.3751,0
+pure + save_bridge only,pure MCTS,109,-1,-1,1,0,18,7,0,27.0985,27.5952,0
+pure + save_bridge only,pure MCTS,110,1,-1,-1,0,13,7,0,16.2876,21.8068,0
+pure + save_bridge only,pure MCTS,111,-1,1,1,0,13,7,0,19.7601,20.944,0
+pure + save_bridge only,pure MCTS,112,1,1,1,1,33,7,0,46.0337,51.0414,0
+pure + save_bridge only,pure MCTS,113,-1,-1,1,0,20,7,0,34.5233,33.0558,0
+pure + save_bridge only,pure MCTS,114,1,-1,-1,0,13,7,0,19.7864,21.4114,0
+pure + save_bridge only,pure MCTS,115,-1,1,1,0,15,7,0,19.6912,25.2191,0
+pure + save_bridge only,pure MCTS,116,1,1,1,1,13,7,0,21.7559,20.0721,0
+pure + save_bridge only,pure MCTS,117,-1,-1,-1,1,13,7,0,20.9316,20.127,0
+pure + save_bridge only,pure MCTS,118,1,-1,-1,0,13,7,0,16.5747,21.9589,0
+pure + save_bridge only,pure MCTS,119,-1,1,1,0,13,7,0,19.7503,21.3251,0
+pure + save_bridge only,pure MCTS,120,1,1,1,1,13,7,0,22.0816,20.2169,0
+pure + save_bridge only,pure MCTS,121,-1,-1,1,0,20,7,0,28.4786,32.3413,0
+pure + save_bridge only,pure MCTS,122,1,-1,-1,0,15,7,0,20.0762,25.2584,0
+pure + save_bridge only,pure MCTS,123,-1,1,1,0,13,7,0,20.052,21.1424,0
+pure + save_bridge only,pure MCTS,124,1,1,1,1,13,7,0,21.5006,20.2779,0
+pure + save_bridge only,pure MCTS,125,-1,-1,1,0,18,7,0,27.6142,28.3172,0
+pure + save_bridge only,pure MCTS,126,1,-1,-1,0,15,7,0,20.9057,25.5018,0
+pure + save_bridge only,pure MCTS,127,-1,1,1,0,13,7,0,20.2521,21.4391,0
+pure + save_bridge only,pure MCTS,128,1,1,1,1,13,7,0,21.43,20.4494,0
+pure + save_bridge only,pure MCTS,129,-1,-1,-1,1,13,7,0,21.2498,19.7551,0
+pure + save_bridge only,pure MCTS,130,1,-1,-1,0,17,7,0,23.8119,28.8564,0
+pure + save_bridge only,pure MCTS,131,-1,1,1,0,13,7,0,20.3038,21.5932,0
+pure + save_bridge only,pure MCTS,132,1,1,1,1,13,7,0,21.4657,20.2381,0
+pure + save_bridge only,pure MCTS,133,-1,-1,1,0,18,7,0,27.2441,28.416,0
+pure + save_bridge only,pure MCTS,134,1,-1,-1,0,13,7,0,16.5799,22.0102,0
+pure + save_bridge only,pure MCTS,135,-1,1,1,0,13,7,0,20.0064,21.4091,0
+pure + save_bridge only,pure MCTS,136,1,1,1,1,13,7,0,21.1323,19.3622,0
+pure + save_bridge only,pure MCTS,137,-1,-1,1,0,18,7,0,27.4662,27.4594,0
+pure + save_bridge only,pure MCTS,138,1,-1,-1,0,13,7,0,19.8827,21.6604,0
+pure + save_bridge only,pure MCTS,139,-1,1,1,0,13,7,0,19.8178,21.0769,0
+pure + save_bridge only,pure MCTS,140,1,1,-1,0,14,7,0,23.341,20.8564,0
+pure + save_bridge only,pure MCTS,141,-1,-1,-1,1,13,7,0,21.2846,19.6284,0
+pure + save_bridge only,pure MCTS,142,1,-1,-1,0,13,7,0,16.7361,21.5608,0
+pure + save_bridge only,pure MCTS,143,-1,1,1,0,15,7,0,19.863,25.4293,0
+pure + save_bridge only,pure MCTS,144,1,1,1,1,13,7,0,21.1024,19.6151,0
+pure + save_bridge only,pure MCTS,145,-1,-1,-1,1,13,7,0,21.3137,20.1423,0
+pure + save_bridge only,pure MCTS,146,1,-1,1,1,20,7,0,30.4301,33.202,0
+pure + save_bridge only,pure MCTS,147,-1,1,1,0,13,7,0,19.9249,20.9879,0
+pure + save_bridge only,pure MCTS,148,1,1,1,1,13,7,0,20.8217,19.7633,0
+pure + save_bridge only,pure MCTS,149,-1,-1,1,0,18,7,0,27.4459,27.7994,0
+pure + save_bridge only,pure MCTS,150,1,-1,-1,0,13,7,0,16.7894,21.7993,0
+pure + save_bridge only,pure MCTS,151,-1,1,1,0,13,7,0,19.9428,20.8758,0
+pure + save_bridge only,pure MCTS,152,1,1,-1,0,20,7,0,32.838,29.8845,0
+pure + save_bridge only,pure MCTS,153,-1,-1,-1,1,13,7,0,21.2189,19.8401,0
+pure + save_bridge only,pure MCTS,154,1,-1,-1,0,13,7,0,19.6212,21.3083,0
+pure + save_bridge only,pure MCTS,155,-1,1,1,0,13,7,0,16.5252,21.8636,0
+pure + save_bridge only,pure MCTS,156,1,1,1,1,13,7,0,21.9423,19.9726,0
+pure + save_bridge only,pure MCTS,157,-1,-1,-1,1,13,7,0,21.6039,20.1901,0
+pure + save_bridge only,pure MCTS,158,1,-1,-1,0,13,7,0,16.7296,21.36,0
+pure + save_bridge only,pure MCTS,159,-1,1,1,0,13,7,0,20.2047,20.9236,0
+pure + save_bridge only,pure MCTS,160,1,1,1,1,13,7,0,21.771,20.2309,0
+pure + save_bridge only,pure MCTS,161,-1,-1,-1,1,13,7,0,21.0282,19.6656,0
+pure + save_bridge only,pure MCTS,162,1,-1,-1,0,15,7,0,20.3812,25.5439,0
+pure + save_bridge only,pure MCTS,163,-1,1,1,0,13,7,0,19.6145,20.8251,0
+pure + save_bridge only,pure MCTS,164,1,1,1,1,13,7,0,22.0698,19.6405,0
+pure + save_bridge only,pure MCTS,165,-1,-1,-1,1,13,7,0,20.7386,20.1263,0
+pure + save_bridge only,pure MCTS,166,1,-1,-1,0,13,7,0,20.3337,21.3489,0
+pure + save_bridge only,pure MCTS,167,-1,1,1,0,13,7,0,19.8561,20.8523,0
+pure + save_bridge only,pure MCTS,168,1,1,1,1,13,7,0,21.7771,19.8406,0
+pure + save_bridge only,pure MCTS,169,-1,-1,1,0,18,7,0,26.9505,27.894,0
+pure + save_bridge only,pure MCTS,170,1,-1,-1,0,13,7,0,16.6996,22.0004,0
+pure + save_bridge only,pure MCTS,171,-1,1,1,0,13,7,0,20.2258,21.2346,0
+pure + save_bridge only,pure MCTS,172,1,1,-1,0,18,7,0,26.8747,28.2148,0
+pure + save_bridge only,pure MCTS,173,-1,-1,-1,1,13,7,0,20.7709,20.0105,0
+pure + save_bridge only,pure MCTS,174,1,-1,-1,0,13,7,0,19.9389,20.7493,0
+pure + save_bridge only,pure MCTS,175,-1,1,1,0,13,7,0,19.8104,21.4093,0
+pure + save_bridge only,pure MCTS,176,1,1,1,1,13,7,0,21.7659,20.2255,0
+pure + save_bridge only,pure MCTS,177,-1,-1,-1,1,13,7,0,20.6275,19.7531,0
+pure + save_bridge only,pure MCTS,178,1,-1,-1,0,13,7,0,20.0905,21.0433,0
+pure + save_bridge only,pure MCTS,179,-1,1,1,0,13,7,0,19.7289,21.3631,0
+pure + save_bridge only,pure MCTS,180,1,1,1,1,21,7,0,27.8246,33.9545,0
+pure + save_bridge only,pure MCTS,181,-1,-1,1,0,18,7,0,27.4195,27.979,0
+pure + save_bridge only,pure MCTS,182,1,-1,-1,0,13,7,0,19.9305,21.1723,0
+pure + save_bridge only,pure MCTS,183,-1,1,1,0,13,7,0,19.8148,21.0913,0
+pure + save_bridge only,pure MCTS,184,1,1,1,1,13,7,0,21.1623,19.7901,0
+pure + save_bridge only,pure MCTS,185,-1,-1,-1,1,13,7,0,21.944,19.6214,0
+pure + save_bridge only,pure MCTS,186,1,-1,-1,0,13,7,0,16.7408,20.7016,0
+pure + save_bridge only,pure MCTS,187,-1,1,1,0,15,7,0,19.8255,24.6857,0
+pure + save_bridge only,pure MCTS,188,1,1,-1,0,24,7,0,34.1353,32.6453,0
+pure + save_bridge only,pure MCTS,189,-1,-1,-1,1,13,7,0,22.3959,20.0669,0
+pure + save_bridge only,pure MCTS,190,1,-1,1,1,20,7,0,23.4923,28.8154,0
+pure + save_bridge only,pure MCTS,191,-1,1,1,0,15,7,0,19.1111,23.5708,0
+pure + save_bridge only,pure MCTS,192,1,1,1,1,13,7,0,20.276,17.9154,0
+pure + save_bridge only,pure MCTS,193,-1,-1,1,0,18,7,0,23.3277,22.86,0
+pure + save_bridge only,pure MCTS,194,1,-1,-1,0,13,7,0,15.1597,19.7082,0
+pure + save_bridge only,pure MCTS,195,-1,1,1,0,17,7,0,18.9005,23.3308,0
+pure + save_bridge only,pure MCTS,196,1,1,1,1,13,7,0,18.2529,16.5252,0
+pure + save_bridge only,pure MCTS,197,-1,-1,1,0,18,7,0,18.4615,18.0868,0
+pure + save_bridge only,pure MCTS,198,1,-1,-1,0,13,7,0,14.576,16.1695,0
+pure + save_bridge only,pure MCTS,199,-1,1,1,0,13,7,0,15.1286,16.2015,0
+pure + win/block in 1 only,pure MCTS,0,1,1,-1,0,18,7,0,27.3606,27.6052,0
+pure + win/block in 1 only,pure MCTS,1,-1,-1,-1,1,13,7,0,20.5393,19.9803,0
+pure + win/block in 1 only,pure MCTS,2,1,-1,-1,0,13,7,0,17.3065,21.3733,0
+pure + win/block in 1 only,pure MCTS,3,-1,1,-1,1,20,7,0,30.6533,33.5879,0
+pure + win/block in 1 only,pure MCTS,4,1,1,1,1,13,7,0,20.7253,19.608,0
+pure + win/block in 1 only,pure MCTS,5,-1,-1,-1,1,13,7,0,20.9492,20.0951,0
+pure + win/block in 1 only,pure MCTS,6,1,-1,1,1,18,7,0,27.648,30.6807,0
+pure + win/block in 1 only,pure MCTS,7,-1,1,1,0,13,7,0,17.2866,20.7024,0
+pure + win/block in 1 only,pure MCTS,8,1,1,-1,0,18,7,0,28.3836,27.5832,0
+pure + win/block in 1 only,pure MCTS,9,-1,-1,-1,1,13,7,0,21.1679,20.347,0
+pure + win/block in 1 only,pure MCTS,10,1,-1,-1,0,13,7,0,18.0349,22.0125,0
+pure + win/block in 1 only,pure MCTS,11,-1,1,1,0,25,7,0,38.4721,41.4063,0
+pure + win/block in 1 only,pure MCTS,12,1,1,1,1,13,7,0,21.141,20.1788,0
+pure + win/block in 1 only,pure MCTS,13,-1,-1,1,0,18,7,0,27.6705,27.4381,0
+pure + win/block in 1 only,pure MCTS,14,1,-1,-1,0,13,7,0,17.1641,21.7158,0
+pure + win/block in 1 only,pure MCTS,15,-1,1,-1,1,18,7,0,26.8913,30.2737,0
+pure + win/block in 1 only,pure MCTS,16,1,1,-1,0,18,7,0,27.485,27.3847,0
+pure + win/block in 1 only,pure MCTS,17,-1,-1,1,0,18,7,0,27.7474,26.9537,0
+pure + win/block in 1 only,pure MCTS,18,1,-1,-1,0,13,7,0,17.5015,21.1592,0
+pure + win/block in 1 only,pure MCTS,19,-1,1,1,0,13,7,0,17.5146,21.1873,0
+pure + win/block in 1 only,pure MCTS,20,1,1,1,1,13,7,0,20.7527,19.5203,0
+pure + win/block in 1 only,pure MCTS,21,-1,-1,-1,1,13,7,0,20.8502,20.4701,0
+pure + win/block in 1 only,pure MCTS,22,1,-1,-1,0,21,7,0,30.995,34.8164,0
+pure + win/block in 1 only,pure MCTS,23,-1,1,1,0,13,7,0,17.6968,21.1399,0
+pure + win/block in 1 only,pure MCTS,24,1,1,1,1,13,7,0,20.6606,19.5843,0
+pure + win/block in 1 only,pure MCTS,25,-1,-1,-1,1,13,7,0,20.9966,20.2007,0
+pure + win/block in 1 only,pure MCTS,26,1,-1,1,1,18,7,0,26.912,29.9257,0
+pure + win/block in 1 only,pure MCTS,27,-1,1,-1,1,18,7,0,27.0053,30.2783,0
+pure + win/block in 1 only,pure MCTS,28,1,1,-1,0,20,7,0,31.0714,31.0131,0
+pure + win/block in 1 only,pure MCTS,29,-1,-1,1,0,18,7,0,28.1667,27.9982,0
+pure + win/block in 1 only,pure MCTS,30,1,-1,1,1,18,7,0,26.7966,29.7341,0
+pure + win/block in 1 only,pure MCTS,31,-1,1,1,0,13,7,0,17.7987,20.9272,0
+pure + win/block in 1 only,pure MCTS,32,1,1,-1,0,18,7,0,28.0322,28.2545,0
+pure + win/block in 1 only,pure MCTS,33,-1,-1,-1,1,13,7,0,20.9848,20.0662,0
+pure + win/block in 1 only,pure MCTS,34,1,-1,-1,0,25,7,0,37.6273,40.5582,0
+pure + win/block in 1 only,pure MCTS,35,-1,1,1,0,13,7,0,17.7483,21.3278,0
+pure + win/block in 1 only,pure MCTS,36,1,1,1,1,13,7,0,20.1324,19.6321,0
+pure + win/block in 1 only,pure MCTS,37,-1,-1,1,0,18,7,0,28.2922,27.1076,0
+pure + win/block in 1 only,pure MCTS,38,1,-1,-1,0,13,7,0,18.0244,21.4368,0
+pure + win/block in 1 only,pure MCTS,39,-1,1,1,0,13,7,0,17.6865,21.9728,0
+pure + win/block in 1 only,pure MCTS,40,1,1,1,1,13,7,0,20.3612,20.0898,0
+pure + win/block in 1 only,pure MCTS,41,-1,-1,-1,1,13,7,0,20.3738,20.0737,0
+pure + win/block in 1 only,pure MCTS,42,1,-1,-1,0,13,7,0,17.473,21.4399,0
+pure + win/block in 1 only,pure MCTS,43,-1,1,1,0,13,7,0,17.9082,20.9853,0
+pure + win/block in 1 only,pure MCTS,44,1,1,1,1,13,7,0,20.5947,20.2459,0
+pure + win/block in 1 only,pure MCTS,45,-1,-1,-1,1,13,7,0,21.6186,19.9857,0
+pure + win/block in 1 only,pure MCTS,46,1,-1,-1,0,13,7,0,17.6053,22.0429,0
+pure + win/block in 1 only,pure MCTS,47,-1,1,-1,1,18,7,0,27.4306,30.4321,0
+pure + win/block in 1 only,pure MCTS,48,1,1,1,1,13,7,0,21.017,20.5226,0
+pure + win/block in 1 only,pure MCTS,49,-1,-1,-1,1,13,7,0,21.2568,20.0349,0
+pure + win/block in 1 only,pure MCTS,50,1,-1,1,1,18,7,0,27.6578,29.7598,0
+pure + win/block in 1 only,pure MCTS,51,-1,1,1,0,13,7,0,17.4109,21.6363,0
+pure + win/block in 1 only,pure MCTS,52,1,1,-1,0,18,7,0,27.8182,27.2713,0
+pure + win/block in 1 only,pure MCTS,53,-1,-1,-1,1,13,7,0,20.9842,20.4465,0
+pure + win/block in 1 only,pure MCTS,54,1,-1,-1,0,13,7,0,17.115,21.592,0
+pure + win/block in 1 only,pure MCTS,55,-1,1,1,0,19,7,0,27.8557,32.2999,0
+pure + win/block in 1 only,pure MCTS,56,1,1,1,1,13,7,0,20.7745,19.3163,0
+pure + win/block in 1 only,pure MCTS,57,-1,-1,-1,1,13,7,0,20.4552,19.4793,0
+pure + win/block in 1 only,pure MCTS,58,1,-1,-1,0,13,7,0,17.238,21.4894,0
+pure + win/block in 1 only,pure MCTS,59,-1,1,-1,1,18,7,0,27.1625,30.3378,0
+pure + win/block in 1 only,pure MCTS,60,1,1,-1,0,18,7,0,27.8043,27.4658,0
+pure + win/block in 1 only,pure MCTS,61,-1,-1,1,0,20,7,0,31.2101,31.9357,0
+pure + win/block in 1 only,pure MCTS,62,1,-1,-1,0,13,7,0,17.355,21.6322,0
+pure + win/block in 1 only,pure MCTS,63,-1,1,1,0,13,7,0,17.301,21.1806,0
+pure + win/block in 1 only,pure MCTS,64,1,1,1,1,13,7,0,20.3498,20.0528,0
+pure + win/block in 1 only,pure MCTS,65,-1,-1,-1,1,13,7,0,20.8263,19.7076,0
+pure + win/block in 1 only,pure MCTS,66,1,-1,-1,0,13,7,0,17.2568,21.9141,0
+pure + win/block in 1 only,pure MCTS,67,-1,1,1,0,13,7,0,17.6923,21.1692,0
+pure + win/block in 1 only,pure MCTS,68,1,1,1,1,13,7,0,20.5898,19.7467,0
+pure + win/block in 1 only,pure MCTS,69,-1,-1,-1,1,13,7,0,20.1817,19.3297,0
+pure + win/block in 1 only,pure MCTS,70,1,-1,1,1,18,7,0,27.4946,30.1906,0
+pure + win/block in 1 only,pure MCTS,71,-1,1,-1,1,18,7,0,27.4526,30.1819,0
+pure + win/block in 1 only,pure MCTS,72,1,1,1,1,13,7,0,20.7204,19.8419,0
+pure + win/block in 1 only,pure MCTS,73,-1,-1,-1,1,13,7,0,20.8015,19.6802,0
+pure + win/block in 1 only,pure MCTS,74,1,-1,-1,0,13,7,0,17.5278,20.879,0
+pure + win/block in 1 only,pure MCTS,75,-1,1,1,0,13,7,0,17.2776,20.9484,0
+pure + win/block in 1 only,pure MCTS,76,1,1,-1,0,20,7,0,31.4896,32.0817,0
+pure + win/block in 1 only,pure MCTS,77,-1,-1,-1,1,13,7,0,21.0622,20.074,0
+pure + win/block in 1 only,pure MCTS,78,1,-1,-1,0,13,7,0,17.1764,21.4201,0
+pure + win/block in 1 only,pure MCTS,79,-1,1,-1,1,20,7,0,31.2903,33.8159,0
+pure + win/block in 1 only,pure MCTS,80,1,1,-1,0,18,7,0,28.0633,27.9557,0
+pure + win/block in 1 only,pure MCTS,81,-1,-1,-1,1,13,7,0,20.7841,20.0814,0
+pure + win/block in 1 only,pure MCTS,82,1,-1,-1,0,13,7,0,17.177,22.1875,0
+pure + win/block in 1 only,pure MCTS,83,-1,1,1,0,13,7,0,17.3903,21.3985,0
+pure + win/block in 1 only,pure MCTS,84,1,1,-1,0,18,7,0,28.155,28.7003,0
+pure + win/block in 1 only,pure MCTS,85,-1,-1,-1,1,13,7,0,20.5853,20.4226,0
+pure + win/block in 1 only,pure MCTS,86,1,-1,-1,0,13,7,0,17.7816,20.9317,0
+pure + win/block in 1 only,pure MCTS,87,-1,1,1,0,13,7,0,17.6735,21.0143,0
+pure + win/block in 1 only,pure MCTS,88,1,1,1,1,13,7,0,21.1784,20.1235,0
+pure + win/block in 1 only,pure MCTS,89,-1,-1,1,0,18,7,0,28.6161,27.9848,0
+pure + win/block in 1 only,pure MCTS,90,1,-1,1,1,18,7,0,27.4045,30.6231,0
+pure + win/block in 1 only,pure MCTS,91,-1,1,1,0,17,7,0,24.208,27.9666,0
+pure + win/block in 1 only,pure MCTS,92,1,1,1,1,13,7,0,20.8083,20.2174,0
+pure + win/block in 1 only,pure MCTS,93,-1,-1,-1,1,13,7,0,20.1978,19.7848,0
+pure + win/block in 1 only,pure MCTS,94,1,-1,-1,0,13,7,0,17.0077,21.046,0
+pure + win/block in 1 only,pure MCTS,95,-1,1,1,0,13,7,0,17.5647,21.4927,0
+pure + win/block in 1 only,pure MCTS,96,1,1,1,1,13,7,0,20.7838,19.8145,0
+pure + win/block in 1 only,pure MCTS,97,-1,-1,-1,1,13,7,0,20.7889,19.8363,0
+pure + win/block in 1 only,pure MCTS,98,1,-1,-1,0,13,7,0,17.7119,22.443,0
+pure + win/block in 1 only,pure MCTS,99,-1,1,1,0,13,7,0,17.0967,20.8038,0
+pure + win/block in 1 only,pure MCTS,100,1,1,-1,0,18,7,0,28.2399,27.6666,0
+pure + win/block in 1 only,pure MCTS,101,-1,-1,1,0,18,7,0,28.0384,27.2297,0
+pure + win/block in 1 only,pure MCTS,102,1,-1,-1,0,13,7,0,17.1886,21.2236,0
+pure + win/block in 1 only,pure MCTS,103,-1,1,1,0,13,7,0,17.4895,21.4228,0
+pure + win/block in 1 only,pure MCTS,104,1,1,1,1,17,7,0,27.7853,27.7743,0
+pure + win/block in 1 only,pure MCTS,105,-1,-1,1,0,18,7,0,28.0236,27.1132,0
+pure + win/block in 1 only,pure MCTS,106,1,-1,-1,0,13,7,0,17.7421,21.5971,0
+pure + win/block in 1 only,pure MCTS,107,-1,1,1,0,13,7,0,17.9357,20.936,0
+pure + win/block in 1 only,pure MCTS,108,1,1,-1,0,20,7,0,31.7611,31.4301,0
+pure + win/block in 1 only,pure MCTS,109,-1,-1,-1,1,17,7,0,27.4324,27.1274,0
+pure + win/block in 1 only,pure MCTS,110,1,-1,-1,0,13,7,0,17.6475,21.287,0
+pure + win/block in 1 only,pure MCTS,111,-1,1,1,0,13,7,0,17.5643,21.4608,0
+pure + win/block in 1 only,pure MCTS,112,1,1,-1,0,18,7,0,28.3643,27.7161,0
+pure + win/block in 1 only,pure MCTS,113,-1,-1,-1,1,13,7,0,21.2175,20.3157,0
+pure + win/block in 1 only,pure MCTS,114,1,-1,-1,0,13,7,0,17.5397,21.9934,0
+pure + win/block in 1 only,pure MCTS,115,-1,1,1,0,13,7,0,17.7043,21.601,0
+pure + win/block in 1 only,pure MCTS,116,1,1,1,1,13,7,0,20.4657,19.8983,0
+pure + win/block in 1 only,pure MCTS,117,-1,-1,-1,1,13,7,0,20.6148,19.4225,0
+pure + win/block in 1 only,pure MCTS,118,1,-1,-1,0,13,7,0,17.5688,21.9879,0
+pure + win/block in 1 only,pure MCTS,119,-1,1,-1,1,18,7,0,26.978,29.6786,0
+pure + win/block in 1 only,pure MCTS,120,1,1,1,1,17,7,0,27.1192,26.5884,0
+pure + win/block in 1 only,pure MCTS,121,-1,-1,-1,1,13,7,0,20.2961,19.5601,0
+pure + win/block in 1 only,pure MCTS,122,1,-1,-1,0,13,7,0,18.0142,21.5288,0
+pure + win/block in 1 only,pure MCTS,123,-1,1,-1,1,18,7,0,27.4578,30.2895,0
+pure + win/block in 1 only,pure MCTS,124,1,1,1,1,13,7,0,20.7994,20.0679,0
+pure + win/block in 1 only,pure MCTS,125,-1,-1,-1,1,13,7,0,20.5021,19.9236,0
+pure + win/block in 1 only,pure MCTS,126,1,-1,-1,0,13,7,0,17.8996,22.1699,0
+pure + win/block in 1 only,pure MCTS,127,-1,1,-1,1,18,7,0,27.1557,29.9304,0
+pure + win/block in 1 only,pure MCTS,128,1,1,1,1,13,7,0,20.8337,19.8836,0
+pure + win/block in 1 only,pure MCTS,129,-1,-1,-1,1,13,7,0,20.3968,20.5936,0
+pure + win/block in 1 only,pure MCTS,130,1,-1,-1,0,13,7,0,17.5317,21.2445,0
+pure + win/block in 1 only,pure MCTS,131,-1,1,-1,1,18,7,0,27.09,30.3812,0
+pure + win/block in 1 only,pure MCTS,132,1,1,1,1,13,7,0,20.8698,20.0389,0
+pure + win/block in 1 only,pure MCTS,133,-1,-1,-1,1,13,7,0,20.8218,19.438,0
+pure + win/block in 1 only,pure MCTS,134,1,-1,-1,0,13,7,0,17.5603,21.3281,0
+pure + win/block in 1 only,pure MCTS,135,-1,1,-1,1,20,7,0,30.3673,33.7509,0
+pure + win/block in 1 only,pure MCTS,136,1,1,-1,0,18,7,0,28.0603,28.066,0
+pure + win/block in 1 only,pure MCTS,137,-1,-1,1,0,18,7,0,28.1546,27.1771,0
+pure + win/block in 1 only,pure MCTS,138,1,-1,-1,0,15,7,0,21.112,25.8399,0
+pure + win/block in 1 only,pure MCTS,139,-1,1,1,0,13,7,0,17.4978,20.6802,0
+pure + win/block in 1 only,pure MCTS,140,1,1,1,1,13,7,0,20.4611,20.4559,0
+pure + win/block in 1 only,pure MCTS,141,-1,-1,-1,1,13,7,0,21.0909,19.4811,0
+pure + win/block in 1 only,pure MCTS,142,1,-1,-1,0,15,7,0,21.503,24.2626,0
+pure + win/block in 1 only,pure MCTS,143,-1,1,1,0,13,7,0,17.8264,21.3197,0
+pure + win/block in 1 only,pure MCTS,144,1,1,1,1,13,7,0,20.4433,19.9949,0
+pure + win/block in 1 only,pure MCTS,145,-1,-1,1,0,18,7,0,27.8411,28.422,0
+pure + win/block in 1 only,pure MCTS,146,1,-1,1,1,18,7,0,27.7977,31.1909,0
+pure + win/block in 1 only,pure MCTS,147,-1,1,1,0,13,7,0,17.3806,20.8847,0
+pure + win/block in 1 only,pure MCTS,148,1,1,1,1,21,7,0,34.7093,34.0371,0
+pure + win/block in 1 only,pure MCTS,149,-1,-1,-1,1,13,7,0,20.6635,20.1541,0
+pure + win/block in 1 only,pure MCTS,150,1,-1,1,1,18,7,0,27.4833,30.7463,0
+pure + win/block in 1 only,pure MCTS,151,-1,1,1,0,13,7,0,18.0376,21.7782,0
+pure + win/block in 1 only,pure MCTS,152,1,1,-1,0,18,7,0,28.6868,28.2628,0
+pure + win/block in 1 only,pure MCTS,153,-1,-1,1,0,18,7,0,28.2542,27.2503,0
+pure + win/block in 1 only,pure MCTS,154,1,-1,-1,0,13,7,0,17.8743,21.6777,0
+pure + win/block in 1 only,pure MCTS,155,-1,1,1,0,13,7,0,17.6809,22.2035,0
+pure + win/block in 1 only,pure MCTS,156,1,1,-1,0,20,7,0,31.1302,30.6979,0
+pure + win/block in 1 only,pure MCTS,157,-1,-1,-1,1,13,7,0,21.096,20.0217,0
+pure + win/block in 1 only,pure MCTS,158,1,-1,-1,0,13,7,0,17.5772,21.6904,0
+pure + win/block in 1 only,pure MCTS,159,-1,1,-1,1,18,7,0,27.5304,30.8616,0
+pure + win/block in 1 only,pure MCTS,160,1,1,1,1,13,7,0,21.0222,20.4557,0
+pure + win/block in 1 only,pure MCTS,161,-1,-1,-1,1,13,7,0,21.2907,20.0091,0
+pure + win/block in 1 only,pure MCTS,162,1,-1,-1,0,13,7,0,18.0319,21.817,0
+pure + win/block in 1 only,pure MCTS,163,-1,1,1,0,13,7,0,17.8663,21.5198,0
+pure + win/block in 1 only,pure MCTS,164,1,1,1,1,13,7,0,20.7573,20.0048,0
+pure + win/block in 1 only,pure MCTS,165,-1,-1,-1,1,17,7,0,27.955,27.2035,0
+pure + win/block in 1 only,pure MCTS,166,1,-1,-1,0,13,7,0,17.8248,21.7962,0
+pure + win/block in 1 only,pure MCTS,167,-1,1,-1,1,18,7,0,27.8915,30.8342,0
+pure + win/block in 1 only,pure MCTS,168,1,1,1,1,13,7,0,21.18,20.2587,0
+pure + win/block in 1 only,pure MCTS,169,-1,-1,-1,1,13,7,0,20.9719,19.8672,0
+pure + win/block in 1 only,pure MCTS,170,1,-1,1,1,18,7,0,27.735,30.9531,0
+pure + win/block in 1 only,pure MCTS,171,-1,1,1,0,13,7,0,17.491,21.1401,0
+pure + win/block in 1 only,pure MCTS,172,1,1,1,1,13,7,0,21.1423,20.5199,0
+pure + win/block in 1 only,pure MCTS,173,-1,-1,-1,1,13,7,0,20.8955,19.9543,0
+pure + win/block in 1 only,pure MCTS,174,1,-1,1,1,18,7,0,27.8707,30.2542,0
+pure + win/block in 1 only,pure MCTS,175,-1,1,1,0,13,7,0,17.4694,21.0026,0
+pure + win/block in 1 only,pure MCTS,176,1,1,-1,0,18,7,0,28.5574,28.5478,0
+pure + win/block in 1 only,pure MCTS,177,-1,-1,-1,1,13,7,0,20.8545,20.3811,0
+pure + win/block in 1 only,pure MCTS,178,1,-1,-1,0,13,7,0,17.7735,21.1938,0
+pure + win/block in 1 only,pure MCTS,179,-1,1,-1,1,20,7,0,30.9606,33.4978,0
+pure + win/block in 1 only,pure MCTS,180,1,1,1,1,13,7,0,21.3439,20.4362,0
+pure + win/block in 1 only,pure MCTS,181,-1,-1,-1,1,13,7,0,20.9604,20.1999,0
+pure + win/block in 1 only,pure MCTS,182,1,-1,-1,0,13,7,0,17.6601,21.8638,0
+pure + win/block in 1 only,pure MCTS,183,-1,1,-1,1,20,7,0,31.9235,34.1653,0
+pure + win/block in 1 only,pure MCTS,184,1,1,1,1,13,7,0,20.9636,20.0432,0
+pure + win/block in 1 only,pure MCTS,185,-1,-1,1,0,22,7,0,34.3566,33.2386,0
+pure + win/block in 1 only,pure MCTS,186,1,-1,-1,0,13,7,0,17.4841,21.6736,0
+pure + win/block in 1 only,pure MCTS,187,-1,1,-1,1,18,7,0,27.0186,29.7056,0
+pure + win/block in 1 only,pure MCTS,188,1,1,1,1,13,7,0,20.8902,19.9188,0
+pure + win/block in 1 only,pure MCTS,189,-1,-1,-1,1,13,7,0,21.3134,20.4802,0
+pure + win/block in 1 only,pure MCTS,190,1,-1,-1,0,13,7,0,17.5884,21.7817,0
+pure + win/block in 1 only,pure MCTS,191,-1,1,1,0,13,7,0,17.6982,21.3677,0
+pure + win/block in 1 only,pure MCTS,192,1,1,-1,0,18,7,0,24.8465,24.2532,0
+pure + win/block in 1 only,pure MCTS,193,-1,-1,-1,1,13,7,0,20.3004,19.3612,0
+pure + win/block in 1 only,pure MCTS,194,1,-1,-1,0,13,7,0,17.2508,20.1466,0
+pure + win/block in 1 only,pure MCTS,195,-1,1,1,0,13,7,0,17.2079,20.2925,0
+pure + win/block in 1 only,pure MCTS,196,1,1,1,1,13,7,0,17.7793,16.8994,0
+pure + win/block in 1 only,pure MCTS,197,-1,-1,-1,1,13,7,0,17.0081,17.0545,0
+pure + win/block in 1 only,pure MCTS,198,1,-1,1,1,20,7,0,21.3419,22.7645,0
+pure + win/block in 1 only,pure MCTS,199,-1,1,1,0,13,7,0,14.4171,17.2747,0

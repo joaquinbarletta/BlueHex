@@ -150,3 +150,28 @@ def test_random_games_stop_with_single_winner(seed: int) -> None:
         player = -player
     w = winner(board)
     assert w == -player  # the last mover won
+
+
+def _bridge_intrusion() -> list[list[int]]:
+    """Red bridge (2,1)-(1,3) with blue in carrier cell (1,2); the save is (2,2)."""
+    board = empty_board(5)
+    board[2][1] = board[1][3] = 1
+    board[1][2] = board[4][4] = -1
+    return board
+
+
+def test_save_bridge_can_be_disabled_alone() -> None:
+    board = _bridge_intrusion()
+    assert _agent().search(board, 1).source == "bridge"
+    assert _agent(tactic_win_block=False).search(board, 1).source == "bridge"
+    assert _agent(tactic_save_bridge=False).search(board, 1).source == "mcts"
+
+
+def test_win_block_can_be_disabled_alone() -> None:
+    board = empty_board(5)
+    for c in (0, 1, 3, 4):
+        board[2][c] = 1
+    board[0][0] = board[0][1] = board[4][4] = -1
+    assert _agent(tactic_save_bridge=False).search(board, 1).source == "win"
+    result = _agent(tactic_win_block=False, max_iterations=300).search(board, 1)
+    assert result.source != "win"

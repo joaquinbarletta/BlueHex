@@ -18,6 +18,8 @@ writes a CSV (summary), a Markdown table, a PNG (where useful), a per-game CSV
 | `cexplore_1k/` | full at C ∈ {0.3, 0.5, 1.0, 1.4}, RAVE on/off, vs. pure MCTS (C = 1.0), 200 games | 1,000 iterations/move | `... --only cexplore --iterations 1000 --games 200 --out results/cexplore_1k` |
 | `cexplore_10k/` | same sweep, **exploratory** (100 games per cell) | 10,000 iterations/move | `... --only cexplore --iterations 10000 --games 100 --out results/cexplore_10k` |
 | `core_10k/` | HexAgent with RAVE, tactics and ordering off vs. `PureMCTSAgent` (should be ~50%) | 10,000 iterations/move | `... --only core --iterations 10000 --games 200 --out results/core_10k` |
+| `addone_10k/` | pure MCTS + RAVE / + tactics / + ordering (`fixed`), each vs. pure MCTS | 10,000 iterations/move | `... --only addone --iterations 10000 --games 200 --out results/addone_10k` |
+| `tactics_split_10k/` | pure MCTS + `save_bridge` only / + win-block-in-1 only, each vs. pure MCTS (run because pure + tactics scored below 50%) | 10,000 iterations/move | `... --only tactics_split --iterations 10000 --games 200 --out results/tactics_split_10k` |
 | `analysis.md`, `game_length.png` | per-game analysis of every `*_games.csv`: win rates by colour × who opens, colour symmetry, opener vs. effective first with swap, game length | – | `python benchmarks/analyze.py` |
 | `seeds.md` | per-seed win rates, SD, binomial SD and pooled CI for the main ablation | – | `python benchmarks/analyze.py` |
 
@@ -43,6 +45,10 @@ Machine: Windows 11 laptop, 16 logical CPUs, Python 3.11.2.
   the results are unaffected.
 - `ablation_10k_tactics` and `core_10k` ran on battery power; like all iteration-bounded runs, their
   results do not depend on that.
+- `on_ac_power` in `*_meta.json` is read when the file is written, at the end of the run.
+  In `addone_10k` the first matchup (pure + RAVE, 8,022 s) ran mostly on battery and the
+  laptop was plugged in near its end; the meta says `true`. Iteration-bounded, so the
+  results are unaffected. `tactics_split_10k` ran entirely on mains power.
 - In the main README, a result whose CI contains 50% is reported as "no significant
   difference".
 - 95% confidence intervals are Wilson score intervals over games. Each matchup is
